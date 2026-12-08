@@ -1,0 +1,15 @@
+import type { ReactNode } from "react"
+import { Sidebar } from "@/components/layout/Sidebar"
+
+export default function DashboardLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col lg:flex-row">
+      <Sidebar />
+      <main className="min-w-0 flex-1 p-gutter-lg lg:p-page-margin">
+        <div className="mx-auto flex max-w-7xl flex-col gap-gutter-lg">
+          {children}
+        </div>
+      </main>
+    </div>
+  )
+}
