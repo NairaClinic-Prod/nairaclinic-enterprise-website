@@ -6,6 +6,7 @@ import { Icon } from "@/components/common/Icon"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { enterpriseQuoteRequest, enterpriseSignOut, enterpriseTopupInitialize, type EnterpriseSubscription } from "@/lib/enterprise-api"
+import { useEnterpriseContract } from "@/hooks/use-enterprise-queries"
 import { formatNgn } from "@/lib/enterprise-credit"
 
 // a quiet restricted panel: what is owed, one button to pay it.
@@ -30,12 +31,14 @@ export function SubscriptionLockScreen({
   const [note, setNote] = useState("")
   const [requesting, setRequesting] = useState(false)
   const [quoteSent, setQuoteSent] = useState(false)
+  const { data: contract } = useEnterpriseContract()
   // the checkout adds the service fee on top of the net subscription, so the
   // gross charged matches the amount due exactly
   const netKobo = subscription.subtotalKobo ?? subscription.amountKobo ?? 0
   const feeKobo = subscription.feeKobo ?? 0
   const amountKobo = subscription.amountKobo ?? 0
   const needsQuote = !(netKobo > 0)
+  const capacity = contract?.contract.seats ?? contract?.org.seats ?? null
 
   const pay = async () => {
     if (!(netKobo > 0)) {
@@ -98,18 +101,64 @@ export function SubscriptionLockScreen({
           {orgName} is locked because the {subscription.periodLabel} subscription has not been paid.
         </p>
       )}
-      {amountKobo > 0 ? (
-        <p className="mt-2 font-body text-body-md tabular-nums text-light-on-surface">
-          {formatNgn(netKobo)} subscription{feeKobo > 0 ? ` + ${formatNgn(feeKobo)} service fee` : ""} = {formatNgn(amountKobo)} due
-        </p>
+
+      <p className="mt-3 max-w-md font-body text-body-sm text-light-on-surface-variant">
+        Credit-based spending: your payment becomes balance, and every member visit, order or test draws from it
+        automatically.
+      </p>
+
+      {!needsQuote && amountKobo > 0 ? (
+        <dl className="mt-4 w-full max-w-xs rounded-xl bg-light-surface-container-low px-gutter-md py-gutter-sm text-left font-body text-body-sm">
+          <div className="flex items-center justify-between gap-gutter-sm py-1">
+            <dt className="text-light-on-surface-variant">Subscription / month</dt>
+            <dd className="font-semibold tabular-nums text-light-on-surface">{formatNgn(netKobo)}</dd>
+          </div>
+          {feeKobo > 0 ? (
+            <div className="flex items-center justify-between gap-gutter-sm border-t border-border py-1">
+              <dt className="text-light-on-surface-variant">Service fee</dt>
+              <dd className="font-semibold tabular-nums text-light-on-surface">{formatNgn(feeKobo)}</dd>
+            </div>
+          ) : null}
+          {capacity != null ? (
+            <div className="flex items-center justify-between gap-gutter-sm border-t border-border py-1">
+              <dt className="text-light-on-surface-variant">Employee capacity</dt>
+              <dd className="font-semibold tabular-nums text-light-on-surface">
+                {capacity.toLocaleString("en-NG")} seats
+              </dd>
+            </div>
+          ) : null}
+          <div className="flex items-center justify-between gap-gutter-sm border-t border-border py-1">
+            <dt className="font-semibold text-light-on-surface">Total due</dt>
+            <dd className="font-semibold tabular-nums text-light-on-surface">{formatNgn(amountKobo)}</dd>
+          </div>
+        </dl>
       ) : null}
+
+      <div className="mt-4 w-full max-w-xs rounded-xl border border-border px-gutter-md py-gutter-sm text-left">
+        <p className="font-label text-label-md text-light-on-surface">What your members get — free</p>
+        <ul className="mt-2 flex flex-col gap-1.5 font-body text-body-sm text-light-on-surface-variant">
+          <li className="flex items-start gap-2">
+            <Icon name="check" className="mt-0.5 text-[18px] text-light-primary" />
+            <span>Consultations — free for members</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <Icon name="check" className="mt-0.5 text-[18px] text-light-primary" />
+            <span>Pharmacy orders — free for members</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <Icon name="check" className="mt-0.5 text-[18px] text-light-primary" />
+            <span>Lab tests — free for members</span>
+          </li>
+        </ul>
+      </div>
+
       {needsQuote ? (
         quoteSent ? (
-          <p role="status" className="mt-6 w-full max-w-xs rounded-xl bg-light-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface">
+          <p role="status" className="mt-4 w-full max-w-xs rounded-xl bg-light-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface">
             Quote request sent. The admin will reach out with your price — check back here to pay and unlock.
           </p>
         ) : (
-          <div className="mt-6 w-full max-w-xs text-left">
+          <div className="mt-4 w-full max-w-xs text-left">
             <label htmlFor="lock-quote-seats" className="font-label text-label-md text-light-on-surface">
               How many members should the plan cover?
             </label>
