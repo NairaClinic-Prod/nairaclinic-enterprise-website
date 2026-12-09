@@ -1,10 +1,8 @@
 "use client"
 
-import { Form, Formik, type FormikErrors, type FormikTouched } from "formik"
-import * as Yup from "yup"
+import { useState } from "react"
 import { Icon } from "@/components/common/Icon"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import {
   Sheet,
   SheetClose,
@@ -12,208 +10,73 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet"
+import { enterpriseStartCard } from "@/lib/enterprise-api"
 import { usePaymentsStore } from "@/stores/payments-store"
 
-type CardValues = {
-  holder: string
-  number: string
-  expiry: string
-  cvc: string
-  makeDefault: boolean
-}
-
-const initialValues: CardValues = {
-  holder: "",
-  number: "",
-  expiry: "",
-  cvc: "",
-  makeDefault: false,
-}
-
-const cardSchema = Yup.object({
-  holder: Yup.string().trim().min(2, "Enter the name on the card").required("Enter the name on the card"),
-  number: Yup.string()
-    .required("Enter the card number")
-    .test("digits", "Card number must be 13 to 19 digits", (value) =>
-      /^\d{13,19}$/.test((value ?? "").replace(/\s/g, ""))
-    ),
-  expiry: Yup.string()
-    .required("Enter the expiry date")
-    .matches(/^(0[1-9]|1[0-2])\/\d{2}$/, "Use the format MM/YY")
-    .test("future", "This card has expired", (value) => {
-      if (!value || !/^(0[1-9]|1[0-2])\/\d{2}$/.test(value)) return true
-      const [month, year] = value.split("/").map(Number)
-      const now = new Date()
-      const expires = new Date(2000 + year, month, 1)
-      return expires > now
-    }),
-  cvc: Yup.string()
-    .required("Enter the security code")
-    .matches(/^\d{3,4}$/, "Security code is 3 or 4 digits"),
-})
-
-function detectBrand(digits: string) {
-  if (digits.startsWith("4")) return "Visa"
-  if (/^(5[1-5]|2[2-7])/.test(digits)) return "Mastercard"
-  return "Card"
-}
-
-function groupDigits(raw: string) {
-  const digits = raw.replace(/\D/g, "").slice(0, 19)
-  return digits.replace(/(.{4})/g, "$1 ").trim()
-}
-
-function formatExpiry(raw: string) {
-  const digits = raw.replace(/\D/g, "").slice(0, 4)
-  return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits
-}
-
-function Field({
-  id,
-  label,
-  error,
-  children,
-}: {
-  id: string
-  label: string
-  error?: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-label text-label-md text-light-on-surface">
-        {label}
-      </label>
-      {children}
-      {error ? (
-        <p className="font-body text-body-sm text-light-error">{error}</p>
-      ) : null}
-    </div>
-  )
-}
-
-function fieldError(
-  name: keyof CardValues,
-  errors: FormikErrors<CardValues>,
-  touched: FormikTouched<CardValues>
-) {
-  return touched[name] ? errors[name] : undefined
-}
-
+// Cards are verified through Paystack: it runs a small ₦50 check, we save the
+// card from the verified authorization, then Paystack refunds the check.
+// Card numbers never touch our servers.
 export function AddCardSheet() {
   const open = usePaymentsStore((state) => state.addSheetOpen)
   const setOpen = usePaymentsStore((state) => state.setAddSheetOpen)
-  const addCard = usePaymentsStore((state) => state.addCard)
+  const [starting, setStarting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const start = async () => {
+    setStarting(true)
+    setError(null)
+    try {
+      const callbackUrl = `${window.location.origin}/billing/cards/callback`
+      const res = await enterpriseStartCard({ callbackUrl })
+      if (!res?.success || !res.data?.authorizationUrl) throw new Error("Could not start the Paystack checkout.")
+      window.location.href = res.data.authorizationUrl
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not start the Paystack checkout.")
+      setStarting(false)
+    }
+  }
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent>
-        <Formik
-          initialValues={initialValues}
-          validationSchema={cardSchema}
-          onSubmit={(values) => {
-            const digits = values.number.replace(/\s/g, "")
-            addCard({
-              brand: detectBrand(digits),
-              last4: digits.slice(-4),
-              expiry: values.expiry,
-              makeDefault: values.makeDefault,
-            })
-            setOpen(false)
-          }}
-        >
-          {({ values, errors, touched, handleBlur, setFieldValue }) => (
-            <Form className="flex flex-1 flex-col justify-between gap-gutter-lg" noValidate>
-              <div className="flex flex-col gap-gutter-md">
-                <div className="flex items-center justify-between gap-gutter-sm border-b border-border pb-gutter-sm">
-                  <div>
-                    <SheetTitle>Add payment method</SheetTitle>
-                    <SheetDescription>
-                      Charged after your credit balance is used
-                    </SheetDescription>
-                  </div>
-                  <SheetClose render={<Button variant="icon" aria-label="Close panel" />}>
-                    <Icon name="close" className="text-[18px]" />
-                  </SheetClose>
-                </div>
+        <div className="flex flex-col gap-gutter-md">
+          <div className="flex items-center justify-between gap-gutter-sm border-b border-border pb-gutter-sm">
+            <div>
+              <SheetTitle>Add payment method</SheetTitle>
+              <SheetDescription>
+                Charged only after your credit balance runs out
+              </SheetDescription>
+            </div>
+            <SheetClose render={<Button variant="icon" aria-label="Close panel" />}>
+              <Icon name="close" className="text-[18px]" />
+            </SheetClose>
+          </div>
 
-                <Field id="holder" label="Name on card" error={fieldError("holder", errors, touched)}>
-                  <Input
-                    id="holder"
-                    name="holder"
-                    autoComplete="cc-name"
-                    placeholder="Full name"
-                    className="pl-4"
-                    value={values.holder}
-                    onChange={(event) => setFieldValue("holder", event.target.value)}
-                    onBlur={handleBlur}
-                  />
-                </Field>
+          <div className="flex flex-col gap-gutter-sm rounded-md bg-light-surface-container-low p-gutter-md">
+            <span className="flex items-center gap-2 font-label text-label-md text-light-on-surface">
+              <Icon name="lock" className="text-[18px] text-light-primary" />
+              Verified by Paystack
+            </span>
+            <p className="font-body text-body-sm text-light-on-surface-variant">
+              You&apos;ll be taken to Paystack to enter your card. They run a small ₦50 check
+              to confirm it, then refund it immediately — we only ever keep a secure token
+              and the last four digits, never the card number.
+            </p>
+          </div>
 
-                <Field id="number" label="Card number" error={fieldError("number", errors, touched)}>
-                  <Input
-                    id="number"
-                    name="number"
-                    inputMode="numeric"
-                    autoComplete="cc-number"
-                    placeholder="0000 0000 0000 0000"
-                    className="pl-4 font-mono"
-                    value={values.number}
-                    onChange={(event) => setFieldValue("number", groupDigits(event.target.value))}
-                    onBlur={handleBlur}
-                  />
-                </Field>
+          {error ? (
+            <p role="alert" className="font-body text-body-sm text-light-error">
+              {error}
+            </p>
+          ) : null}
+        </div>
 
-                <div className="grid grid-cols-2 gap-gutter-md">
-                  <Field id="expiry" label="Expiry" error={fieldError("expiry", errors, touched)}>
-                    <Input
-                      id="expiry"
-                      name="expiry"
-                      inputMode="numeric"
-                      autoComplete="cc-exp"
-                      placeholder="MM/YY"
-                      className="pl-4 font-mono"
-                      value={values.expiry}
-                      onChange={(event) => setFieldValue("expiry", formatExpiry(event.target.value))}
-                      onBlur={handleBlur}
-                    />
-                  </Field>
-                  <Field id="cvc" label="Security code" error={fieldError("cvc", errors, touched)}>
-                    <Input
-                      id="cvc"
-                      name="cvc"
-                      inputMode="numeric"
-                      autoComplete="cc-csc"
-                      placeholder="CVC"
-                      className="pl-4 font-mono"
-                      value={values.cvc}
-                      onChange={(event) =>
-                        setFieldValue("cvc", event.target.value.replace(/\D/g, "").slice(0, 4))
-                      }
-                      onBlur={handleBlur}
-                    />
-                  </Field>
-                </div>
-
-                <label className="flex cursor-pointer items-center gap-gutter-sm font-body text-body-md text-light-on-surface">
-                  <input
-                    type="checkbox"
-                    name="makeDefault"
-                    checked={values.makeDefault}
-                    onChange={(event) => setFieldValue("makeDefault", event.target.checked)}
-                    className="size-4 accent-light-primary"
-                  />
-                  Make this my default payment method
-                </label>
-              </div>
-
-              <div className="flex items-center justify-end gap-gutter-sm border-t border-border pt-gutter-md">
-                <SheetClose render={<Button variant="secondary" />}>Cancel</SheetClose>
-                <Button type="submit">Save card</Button>
-              </div>
-            </Form>
-          )}
-        </Formik>
+        <div className="flex items-center justify-end gap-gutter-sm border-t border-border pt-gutter-md">
+          <SheetClose render={<Button variant="secondary" />}>Cancel</SheetClose>
+          <Button onClick={() => void start()} disabled={starting}>
+            {starting ? "Opening Paystack…" : "Continue to Paystack"}
+          </Button>
+        </div>
       </SheetContent>
     </Sheet>
   )

@@ -6,6 +6,7 @@ import { FilterChips } from "@/components/common/FilterChips"
 import { Icon } from "@/components/common/Icon"
 import { PageHeader } from "@/components/common/PageHeader"
 import { Button } from "@/components/ui/button"
+import { PlanPriceNotice } from "@/features/overview/PlanPriceNotice"
 import { SpendBreakdownCard } from "@/features/overview/SpendBreakdownCard"
 import { DepartmentTable } from "@/features/overview/DepartmentTable"
 import { EligibilityCard } from "@/features/overview/EligibilityCard"
@@ -50,6 +51,8 @@ export function OverviewView() {
           </p>
         </div>
       </PageHeader>
+
+      <PlanPriceNotice />
 
       <HeroCards />
 

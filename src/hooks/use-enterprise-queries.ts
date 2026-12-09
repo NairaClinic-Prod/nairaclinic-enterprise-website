@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   enterpriseApiRequest,
   getEnterpriseSession,
@@ -96,6 +96,78 @@ export function useEnterpriseCreditRules() {
       return (await enterpriseCreditRules()).data.rules as EnterpriseCreditRules
     },
     staleTime: 5 * 60_000,
+    retry: false,
+  })
+}
+
+export type EnterprisePaymentMethod = {
+  id: string
+  brand: string | null
+  last4: string
+  expiry: string | null
+  email: string
+  isDefault: boolean
+  createdAt: string
+}
+
+export function useEnterprisePaymentMethods() {
+  return useQuery({
+    queryKey: ["enterprise", "payment-methods"],
+    queryFn: async () => {
+      const { enterpriseListPaymentMethods } = await import("@/lib/enterprise-api")
+      return (await enterpriseListPaymentMethods()).data.methods as EnterprisePaymentMethod[]
+    },
+    staleTime: 30_000,
+    retry: false,
+  })
+}
+
+export function useEnterpriseInvites() {
+  return useQuery({
+    queryKey: ["enterprise", "invites"],
+    queryFn: async () => {
+      const { enterpriseListInvites } = await import("@/lib/enterprise-api")
+      return (await enterpriseListInvites("pending")).data.invites
+    },
+    staleTime: 30_000,
+    retry: false,
+  })
+}
+
+export function useInviteMember() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (phone: string) => {
+      const { enterpriseInviteMember } = await import("@/lib/enterprise-api")
+      return (await enterpriseInviteMember({ phone })).data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "invites"] })
+    },
+  })
+}
+
+export function useCancelInvite() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { enterpriseCancelInvite } = await import("@/lib/enterprise-api")
+      return enterpriseCancelInvite(id)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "invites"] })
+    },
+  })
+}
+
+export function useEnterpriseMembers() {
+  return useQuery({
+    queryKey: ["enterprise", "members"],
+    queryFn: async () => {
+      const { enterpriseMembers } = await import("@/lib/enterprise-api")
+      return (await enterpriseMembers()).data.members
+    },
+    staleTime: 30_000,
     retry: false,
   })
 }

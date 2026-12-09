@@ -12,21 +12,6 @@ export const payment = {
   terms: "Net-30 terms",
 }
 
-export type PaymentMethod = {
-  id: string
-  kind: "card" | "bank"
-  brand: string
-  last4: string
-  detail: string
-  isDefault: boolean
-}
-
-export const initialPaymentMethods: PaymentMethod[] = [
-  { id: "pm-visa-4242", kind: "card", brand: "Visa", last4: "4242", detail: "Expires 08/28", isDefault: true },
-  { id: "pm-mc-8812", kind: "card", brand: "Mastercard", last4: "8812", detail: "Expires 03/27", isDefault: false },
-  { id: "pm-bank-4821", kind: "bank", brand: "GTBank Corporate", last4: "4821", detail: "Direct debit", isDefault: false },
-]
-
 export const processing = {
   title: "How payments are processed",
   subtitle: "What happens each time an employee uses care on your plan",

@@ -154,6 +154,97 @@ export async function enterpriseTopupInitialize(input: {
   return enterpriseApiRequest("/enterprise/billing/topup", { method: "POST", body: input });
 }
 
+export type EnterprisePaymentMethod = {
+  id: string;
+  brand: string | null;
+  last4: string;
+  expiry: string | null;
+  email: string;
+  isDefault: boolean;
+  createdAt: string;
+};
+
+export async function enterpriseListPaymentMethods(): Promise<{
+  success: boolean;
+  data: { methods: EnterprisePaymentMethod[] };
+}> {
+  return enterpriseApiRequest("/enterprise/payment-methods");
+}
+
+export async function enterpriseStartCard(input: { callbackUrl?: string }): Promise<{
+  success: boolean;
+  data: { authorizationUrl: string; reference: string };
+}> {
+  return enterpriseApiRequest("/enterprise/payment-methods/start", { method: "POST", body: input });
+}
+
+export async function enterpriseVerifyCard(input: { reference: string }): Promise<{
+  success: boolean;
+  data: { card: EnterprisePaymentMethod; methods: EnterprisePaymentMethod[] };
+}> {
+  return enterpriseApiRequest("/enterprise/payment-methods/verify", { method: "POST", body: input });
+}
+
+export async function enterpriseSetDefaultCard(id: string): Promise<{
+  success: boolean;
+  data: { methods: EnterprisePaymentMethod[] };
+}> {
+  return enterpriseApiRequest(`/enterprise/payment-methods/${id}/default`, { method: "PATCH" });
+}
+
+export async function enterpriseRemoveCard(id: string): Promise<{
+  success: boolean;
+  data: { methods: EnterprisePaymentMethod[] };
+}> {
+  return enterpriseApiRequest(`/enterprise/payment-methods/${id}`, { method: "DELETE" });
+}
+
+export type EnterpriseInvite = {
+  id: string;
+  orgId: string;
+  phone: string;
+  status: string;
+  createdAt: string;
+  expiresAt: string;
+};
+
+export type EnterpriseMember = {
+  userId: string;
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  active: boolean;
+  joinedAt: string;
+  spentKobo: number;
+  charges: number;
+};
+
+export async function enterpriseInviteMember(input: { phone: string }): Promise<{
+  success: boolean;
+  data: { invite: EnterpriseInvite; duplicate: boolean };
+}> {
+  return enterpriseApiRequest("/enterprise/invites", { method: "POST", body: input });
+}
+
+export async function enterpriseListInvites(status?: string): Promise<{
+  success: boolean;
+  data: { invites: EnterpriseInvite[] };
+}> {
+  const qs = status ? `?status=${encodeURIComponent(status)}` : "";
+  return enterpriseApiRequest(`/enterprise/invites${qs}`);
+}
+
+export async function enterpriseCancelInvite(id: string): Promise<{ success: boolean }> {
+  return enterpriseApiRequest(`/enterprise/invites/${id}`, { method: "DELETE" });
+}
+
+export async function enterpriseMembers(): Promise<{
+  success: boolean;
+  data: { members: EnterpriseMember[] };
+}> {
+  return enterpriseApiRequest("/enterprise/members");
+}
+
 export async function enterpriseTopupVerify(input: { reference: string }): Promise<{
   success: boolean;
   data: {
