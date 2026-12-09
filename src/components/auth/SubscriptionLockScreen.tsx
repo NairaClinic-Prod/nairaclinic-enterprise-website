@@ -1,23 +1,15 @@
 "use client"
 
-import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { Icon } from "@/components/common/Icon"
 import { Button } from "@/components/ui/button"
-import { Card, CardDescription, CardTitle } from "@/components/ui/card"
-import {
-  clearEnterpriseSession,
-  enterpriseTopupInitialize,
-  type EnterprisePaymentMethod,
-  type EnterpriseSubscription,
-} from "@/lib/enterprise-api"
+import { clearEnterpriseSession, enterpriseTopupInitialize, type EnterpriseSubscription } from "@/lib/enterprise-api"
 import { formatNgn } from "@/lib/enterprise-credit"
-import { useEnterprisePaymentMethods } from "@/hooks/use-enterprise-queries"
 
-// the whole dashboard behind a subscription lock: the period, what is owed,
-// and one payment button. Paystack offers every channel (card, transfer,
-// USSD, mobile money); a card used here is kept for next time automatically.
+// a quiet restricted panel: what is owed, one button to pay it.
+// Paystack offers every channel (card, transfer, USSD, mobile money);
+// a card used here is kept for next time automatically.
 export function SubscriptionLockScreen({
   subscription,
   orgName,
@@ -30,8 +22,6 @@ export function SubscriptionLockScreen({
   const router = useRouter()
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const { data: methods } = useEnterprisePaymentMethods()
-  const saved = (methods ?? []) as EnterprisePaymentMethod[]
   const amountKobo = subscription.amountKobo ?? 0
 
   const pay = async () => {
@@ -59,65 +49,37 @@ export function SubscriptionLockScreen({
   }
 
   return (
-    <div className="flex w-full items-center justify-center px-4 py-10">
-      <Card className="w-full max-w-md items-center gap-gutter-md p-8 text-center">
-        <span className="relative size-14 shrink-0 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5" aria-hidden="true">
-          <Image src="/icon.png" alt="" fill sizes="100px" className="object-contain p-[16%]" priority />
-        </span>
-        <span className="grid size-12 place-items-center rounded-full bg-light-error-container text-light-error" aria-hidden="true">
-          <Icon name="lock" filled className="text-[26px]" />
-        </span>
-        <div>
-          <CardTitle>Subscription payment overdue</CardTitle>
-          <CardDescription>
-            {orgName} is locked because the {subscription.periodLabel} subscription has not been paid.
-            Dashboards stay hidden until the payment lands.
-          </CardDescription>
-        </div>
-
-        <div className="w-full rounded-xl border border-border bg-light-surface-container-low px-gutter-md py-gutter-sm">
-          <p className="font-label text-label-sm text-light-on-surface-variant">Amount due</p>
-          <p className="font-headline text-headline-md text-light-on-surface tabular-nums">
-            {amountKobo > 0 ? formatNgn(Math.round(amountKobo / 100)) : "—"}
-          </p>
-          <p className="font-body text-body-sm text-light-on-surface-variant">{subscription.periodLabel}</p>
-        </div>
-
-        {saved.length ? (
-          <p className="flex flex-wrap items-center justify-center gap-1.5 font-body text-body-sm text-light-on-surface-variant">
-            <Icon name="credit_card" className="text-[18px]" />
-            Saved {saved.length === 1 ? "card" : "cards"}:{" "}
-            {saved.map((m) => (
-              <span key={m.id} className="rounded-full bg-light-surface-container-low px-2.5 py-0.5 font-label text-label-sm text-light-on-surface tabular-nums">
-                •• {m.last4}
-              </span>
-            ))}
-          </p>
-        ) : null}
-
-        <div className="flex w-full flex-col gap-gutter-sm">
-          <Button onClick={() => void pay()} disabled={starting || !(amountKobo > 0)} className="w-full">
-            {starting ? "Opening Paystack…" : "Make payment"}
-          </Button>
-          <Button variant="secondary" onClick={onPaid} className="w-full">
-            I&apos;ve paid — check again
-          </Button>
-          <Button variant="ghost" onClick={signOut} className="w-full">
-            Sign out
-          </Button>
-        </div>
-
-        {error ? (
-          <p role="alert" className="font-body text-body-sm text-light-error">
-            {error}
-          </p>
-        ) : null}
-
-        <p className="font-body text-body-sm text-light-on-surface-variant">
-          Paystack accepts cards, bank transfers, USSD and mobile money.
-          {starting ? null : " A card you pay with is saved for next time."}
+    <div className="flex w-full flex-col items-center px-4 py-10 text-center">
+      <span className="grid size-12 place-items-center rounded-full bg-light-surface-container text-light-on-surface-variant" aria-hidden="true">
+        <Icon name="lock" className="text-[26px]" />
+      </span>
+      <h1 className="mt-4 font-headline text-headline-md text-light-on-surface">Access Restricted</h1>
+      <p className="mt-2 max-w-md font-body text-body-md text-light-on-surface-variant">
+        {orgName} is locked because the {subscription.periodLabel} subscription
+        {amountKobo > 0 ? ` of ${formatNgn(Math.round(amountKobo / 100))}` : ""} has not been paid.
+      </p>
+      <div className="mt-6 w-full max-w-xs">
+        <Button onClick={() => void pay()} disabled={starting || !(amountKobo > 0)} className="w-full">
+          {starting ? "Opening Paystack…" : "Make payment"}
+        </Button>
+      </div>
+      {error ? (
+        <p role="alert" className="mt-3 font-body text-body-sm text-light-error">
+          {error}
         </p>
-      </Card>
+      ) : null}
+      <p className="mt-3 font-body text-body-sm text-light-on-surface-variant">
+        Cards, bank transfers, USSD and mobile money accepted.
+      </p>
+      <p className="mt-5 flex items-center gap-4 font-label text-label-md">
+        <button type="button" onClick={onPaid} className="cursor-pointer text-light-primary hover:underline">
+          I&apos;ve paid — check again
+        </button>
+        <span aria-hidden="true" className="text-light-outline">·</span>
+        <button type="button" onClick={signOut} className="cursor-pointer text-light-on-surface-variant hover:underline">
+          Sign out
+        </button>
+      </p>
     </div>
   )
 }
