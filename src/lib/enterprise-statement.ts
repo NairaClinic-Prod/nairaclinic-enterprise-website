@@ -28,7 +28,7 @@ const fmtDate = (iso: string) =>
 
 export function printInvoiceStatement(contract: EnterpriseContract, invoice: EnterpriseInvoice) {
   const c = contract.contract
-  const amount = invoice.amountKobo == null ? "—" : formatNgn(Math.round(invoice.amountKobo / 100))
+  const amount = invoice.amountKobo == null ? "—" : formatNgn(invoice.amountKobo)
   const paid = invoice.topupKobo >= (invoice.amountKobo ?? Number.POSITIVE_INFINITY)
   openPrintWindow(
     `${invoice.id} · ${c.title}`,
@@ -38,8 +38,10 @@ export function printInvoiceStatement(contract: EnterpriseContract, invoice: Ent
     <table>
       <tr><th>Billing period</th><td>${invoice.periodLabel}</td></tr>
       <tr><th>Seats</th><td class="num">${invoice.seats.toLocaleString("en-NG")}</td></tr>
-      <tr><th>Effective PMPM</th><td class="num">${invoice.pmpmKobo == null ? "—" : formatNgn(Math.round(invoice.pmpmKobo / 100))}</td></tr>
-      <tr><th>Received in period</th><td class="num">${formatNgn(Math.round(invoice.topupKobo / 100))}</td></tr>
+      <tr><th>Effective PMPM</th><td class="num">${invoice.pmpmKobo == null ? "—" : formatNgn(invoice.pmpmKobo)}</td></tr>
+      <tr><th>Subscription</th><td class="num">${invoice.subtotalKobo == null ? "—" : formatNgn(invoice.subtotalKobo)}</td></tr>
+      <tr><th>Service fee</th><td class="num">${formatNgn(invoice.feeKobo ?? 0)}</td></tr>
+      <tr><th>Received in period</th><td class="num">${formatNgn(invoice.topupKobo)}</td></tr>
       <tr class="total"><th>Amount due</th><td class="num">${amount}</td></tr>
       <tr class="total"><th>Status</th><td class="num">${paid ? "Paid" : "Scheduled"}</td></tr>
     </table>
@@ -56,7 +58,7 @@ export function printContractSummary(contract: EnterpriseContract) {
     <table>
       <tr><th>Status</th><td>${c.status === "active" ? "Active coverage" : c.status === "locked" ? "Payment overdue" : "Suspended"}</td></tr>
       <tr><th>Covered seats</th><td class="num">${c.seats.toLocaleString("en-NG")}</td></tr>
-      <tr><th>Effective PMPM</th><td class="num">${c.pmpmKobo == null ? "—" : formatNgn(Math.round(c.pmpmKobo / 100))}</td></tr>
+      <tr><th>Effective PMPM</th><td class="num">${c.pmpmKobo == null ? "—" : formatNgn(c.pmpmKobo)}</td></tr>
       <tr><th>Contracted cap</th><td class="num">${c.capKobo == null ? "—" : `${Math.round(c.capKobo / 100).toLocaleString("en-NG")} credit`}</td></tr>
       <tr><th>Quarter spend to date</th><td class="num">${Math.round(c.quarterSpendKobo / 100).toLocaleString("en-NG")} credit</td></tr>
       <tr><th>Auto-renews</th><td>${fmtDate(c.renewsAt)}</td></tr>

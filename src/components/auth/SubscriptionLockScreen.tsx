@@ -22,10 +22,14 @@ export function SubscriptionLockScreen({
   const router = useRouter()
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // the checkout adds the service fee on top of the net subscription, so the
+  // gross charged matches the amount due exactly
+  const netKobo = subscription.subtotalKobo ?? subscription.amountKobo ?? 0
+  const feeKobo = subscription.feeKobo ?? 0
   const amountKobo = subscription.amountKobo ?? 0
 
   const pay = async () => {
-    if (!(amountKobo > 0)) {
+    if (!(netKobo > 0)) {
       setError("There is no amount due right now. Check again in a moment.")
       return
     }
@@ -33,7 +37,7 @@ export function SubscriptionLockScreen({
     setError(null)
     try {
       const callbackUrl = `${window.location.origin}/billing/topup/callback`
-      const res = await enterpriseTopupInitialize({ amountKobo, callbackUrl })
+      const res = await enterpriseTopupInitialize({ amountKobo: netKobo, callbackUrl })
       if (!res?.success || !res.data?.authorizationUrl) throw new Error("Could not start the Paystack checkout.")
       window.location.href = res.data.authorizationUrl
     } catch (e) {
@@ -55,11 +59,15 @@ export function SubscriptionLockScreen({
       </span>
       <h1 className="mt-4 font-headline text-headline-md text-light-on-surface">Access Restricted</h1>
       <p className="mt-2 max-w-md font-body text-body-md text-light-on-surface-variant">
-        {orgName} is locked because the {subscription.periodLabel} subscription
-        {amountKobo > 0 ? ` of ${formatNgn(Math.round(amountKobo / 100))}` : ""} has not been paid.
+        {orgName} is locked because the {subscription.periodLabel} subscription has not been paid.
       </p>
+      {amountKobo > 0 ? (
+        <p className="mt-2 font-body text-body-md tabular-nums text-light-on-surface">
+          {formatNgn(netKobo)} subscription{feeKobo > 0 ? ` + ${formatNgn(feeKobo)} service fee` : ""} = {formatNgn(amountKobo)} due
+        </p>
+      ) : null}
       <div className="mt-6 w-full max-w-xs">
-        <Button onClick={() => void pay()} disabled={starting || !(amountKobo > 0)} className="w-full">
+        <Button onClick={() => void pay()} disabled={starting || !(netKobo > 0)} className="w-full">
           {starting ? "Opening Paystack…" : "Make payment"}
         </Button>
       </div>

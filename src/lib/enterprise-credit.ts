@@ -36,6 +36,20 @@ export function creditCostForServiceKobo(
   return Math.round(priceKobo * rules.spendMultiplier);
 }
 
+// checkout service fee, mirroring the backend: 1.5% + ₦100, capped at ₦2,000.
+// the fee is charged on every payment but never becomes spendable credit.
+export const ENTERPRISE_SERVICE_FEE_PERCENT = 1.5;
+export const ENTERPRISE_SERVICE_FEE_FLAT_KOBO = 10_000;
+export const ENTERPRISE_SERVICE_FEE_CAP_KOBO = 200_000;
+
+export function serviceFeeKoboFor(amountKobo: number): number {
+  if (!(amountKobo > 0)) return 0;
+  return Math.min(
+    ENTERPRISE_SERVICE_FEE_CAP_KOBO,
+    Math.round((amountKobo * ENTERPRISE_SERVICE_FEE_PERCENT) / 100) + ENTERPRISE_SERVICE_FEE_FLAT_KOBO,
+  );
+}
+
 export const formatNgn = (kobo: number): string =>
   `₦${Math.round(kobo / 100).toLocaleString("en-NG")}`;
 

@@ -36,28 +36,37 @@ function NavLink({ item, active, badge }: { item: NavItem; active: boolean; badg
 function PlanCard() {
   const { data, isLoading } = useEnterpriseContract()
   const status = data?.contract.status
-  const renews = data ? new Date(data.contract.renewsAt).toLocaleDateString("en-NG", { month: "short", day: "numeric", year: "numeric" }) : null
+  const renews = data ? new Date(data.contract.renewsAt).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) : null
   const covered = data?.usage.covered ?? 0
   const pending = data?.usage.pending ?? 0
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
+    <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-semibold text-foreground">
-          Enterprise
+          Enterprise plan
         </span>
         <Badge variant={status === "active" ? "success" : status === "locked" ? "error" : "neutral"}>
           {isLoading ? "…" : status === "active" ? "Active" : status === "locked" ? "Payment overdue" : "Suspended"}
         </Badge>
       </div>
-      <p className="text-[13px] text-muted-foreground">
-        {isLoading
-          ? "…"
-          : `${covered.toLocaleString("en-NG")} covered seat${covered === 1 ? "" : "s"}${pending > 0 ? ` · ${pending} invite${pending === 1 ? "" : "s"} pending` : ""}`}
-      </p>
-      <p className="font-mono text-xs tabular-nums text-muted-foreground">
-        {isLoading ? "…" : renews ? `Renews ${renews}` : "—"}
-      </p>
+      {isLoading ? (
+        <p className="text-[13px] text-muted-foreground">…</p>
+      ) : (
+        <ul className="flex flex-col gap-1.5">
+          <li className="flex items-center gap-2 text-[13px] text-muted-foreground">
+            <Icon name="group" className="text-[16px] text-light-primary" />
+            <span className="tabular-nums">
+              {covered.toLocaleString("en-NG")} covered seat{covered === 1 ? "" : "s"}
+              {pending > 0 ? ` · ${pending} invite${pending === 1 ? "" : "s"} pending` : ""}
+            </span>
+          </li>
+          <li className="flex items-center gap-2 text-[13px] text-muted-foreground">
+            <Icon name="event" className="text-[16px] text-light-primary" />
+            <span className="tabular-nums">{renews ? `Renews ${renews}` : "No renewal set"}</span>
+          </li>
+        </ul>
+      )}
     </div>
   )
 }

@@ -45,7 +45,7 @@ export function ContractCard() {
               <Metric label="Covered seats" value={String(c?.seats ?? 0)} />
               <Metric
                 label="Effective PMPM"
-                value={c?.pmpmKobo == null ? "—" : formatNgn(Math.round(c.pmpmKobo / 100))}
+                value={c?.pmpmKobo == null ? "—" : formatNgn(c.pmpmKobo)}
                 tone="primary"
               />
               <Metric

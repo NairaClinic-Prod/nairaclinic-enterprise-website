@@ -113,6 +113,8 @@ export type EnterpriseSubscription = {
   required: boolean;
   paid: boolean;
   amountKobo: number | null;
+  subtotalKobo: number | null;
+  feeKobo: number;
   periodLabel: string;
   renewsAt: string;
 };
@@ -304,6 +306,8 @@ export type EnterpriseInvoice = {
   periodLabel: string;
   seats: number;
   pmpmKobo: number | null;
+  subtotalKobo: number | null;
+  feeKobo: number;
   amountKobo: number | null;
   topupKobo: number;
   status: "paid" | "scheduled";
@@ -367,6 +371,8 @@ export async function enterpriseTopupInitialize(input: {
     transaction: { id: string; amountKobo: number; bonusKobo: number; creditKobo: number; status: string; createdAt: string };
     authorizationUrl: string;
     reference: string;
+    feeKobo: number;
+    grossKobo: number;
   };
 }> {
   return enterpriseApiRequest("/enterprise/billing/topup", { method: "POST", body: input });

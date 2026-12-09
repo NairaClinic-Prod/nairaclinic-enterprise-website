@@ -16,6 +16,7 @@ import {
   DEFAULT_ENTERPRISE_CREDIT_RULES,
   creditForTopupKobo,
   formatNgn,
+  serviceFeeKoboFor,
   type EnterpriseCreditRules,
 } from "@/lib/enterprise-credit"
 import { Credit } from "@/components/common/CreditMark"
@@ -31,6 +32,7 @@ export function TopUpSheet({ rules }: { rules?: EnterpriseCreditRules | null }) 
   const effective = rules ?? DEFAULT_ENTERPRISE_CREDIT_RULES
   const amountKobo = Math.max(0, Math.round((Number(amount) || 0) * 100))
   const preview = creditForTopupKobo(amountKobo, effective)
+  const feeKobo = serviceFeeKoboFor(preview.netKobo)
 
   const pay = async () => {
     if (!(amountKobo > 0)) {
@@ -82,7 +84,8 @@ export function TopUpSheet({ rules }: { rules?: EnterpriseCreditRules | null }) 
             />
             {preview.creditKobo > 0 ? (
               <p aria-live="polite" className="rounded-md bg-light-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface">
-                You pay <span className="font-semibold tabular-nums">{formatNgn(preview.netKobo)}</span>
+                You pay <span className="font-semibold tabular-nums">{formatNgn(preview.netKobo + feeKobo)}</span>
+                <span className="text-light-on-surface-variant"> ({formatNgn(feeKobo)} service fee)</span>
                 {" "}→ you get <span className="font-semibold tabular-nums text-light-primary"><Credit value={Math.round(preview.creditKobo / 100)} /></span>
                 {preview.bonusKobo > 0 ? (
                   <span className="text-light-on-surface-variant"> (includes <Credit value={Math.round(preview.bonusKobo / 100)} /> bonus)</span>
