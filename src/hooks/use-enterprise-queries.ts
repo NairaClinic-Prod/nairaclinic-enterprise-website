@@ -172,23 +172,7 @@ export function useRemindInvites() {
   })
 }
 
-export function useUpdateCreditRules() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async (input: {
-      earnThresholdNgn?: number
-      earnHighBonusPercent?: number
-      earnLowBonusNgn?: number
-      spendMultiplier?: number
-    }) => {
-      const { enterpriseUpdateCreditRules } = await import("@/lib/enterprise-api")
-      return (await enterpriseUpdateCreditRules(input)).data.rules
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["enterprise", "credit-rules"] })
-    },
-  })
-}
+
 
 export function useCancelInvite() {
   const queryClient = useQueryClient()

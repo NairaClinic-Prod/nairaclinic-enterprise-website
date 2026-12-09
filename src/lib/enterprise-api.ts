@@ -1,5 +1,4 @@
 import { getEnterpriseApiBaseUrl } from "./enterprise-api-base";
-import type { EnterpriseCreditRules } from "./enterprise-credit";
 
 function getApiBaseUrlOrThrow(): string {
   const url = getEnterpriseApiBaseUrl();
@@ -465,15 +464,6 @@ export async function enterpriseUpdateInvite(
   input: { department?: string | null },
 ): Promise<{ success: boolean; data: { invite: EnterpriseInvite } }> {
   return enterpriseApiRequest(`/enterprise/invites/${encodeURIComponent(id)}`, { method: "PATCH", body: input });
-}
-
-export async function enterpriseUpdateCreditRules(input: {
-  earnThresholdNgn?: number;
-  earnHighBonusPercent?: number;
-  earnLowBonusNgn?: number;
-  spendMultiplier?: number;
-}): Promise<{ success: boolean; data: { rules: EnterpriseCreditRules } }> {
-  return enterpriseApiRequest("/enterprise/credit-rules", { method: "PATCH", body: input });
 }
 
 export type EnterpriseMember = {

@@ -9,7 +9,6 @@ export const navItems: NavItem[] = [
   { label: "Adoption & visits", icon: "monitoring", href: "/adoption-visits" },
   { label: "Eligibility", icon: "group", href: "/eligibility" },
   { label: "Plan & billing", icon: "receipt_long", href: "/plan-billing" },
-  { label: "Coin settings", icon: "tune", href: "/coin-settings" },
   { label: "Profile", icon: "person", href: "/profile" },
 ]
 
