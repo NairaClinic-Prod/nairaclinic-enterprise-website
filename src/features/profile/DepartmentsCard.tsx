@@ -4,37 +4,28 @@ import { useState } from "react"
 import { BrandLoader } from "@/components/BrandLoader"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Icon } from "@/components/common/Icon"
-import { useCreateDepartment, useDeleteDepartment, useDepartments } from "@/hooks/use-enterprise-queries"
+import { useDeleteDepartment, useDepartments } from "@/hooks/use-enterprise-queries"
+import { AddDepartmentsSheet } from "@/features/profile/AddDepartmentsSheet"
 
 export function DepartmentsCard() {
   const { data, isLoading } = useDepartments()
-  const create = useCreateDepartment()
   const remove = useDeleteDepartment()
-  const [name, setName] = useState("")
-  const [error, setError] = useState<string | null>(null)
-
-  const add = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError(null)
-    const value = name.trim()
-    if (!value) return
-    try {
-      await create.mutateAsync(value)
-      setName("")
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Couldn't add. Try again.")
-    }
-  }
+  const [sheetOpen, setSheetOpen] = useState(false)
 
   return (
     <Card className="gap-gutter-md">
-      <div>
-        <h2 className="font-title text-title-lg text-light-on-surface">Departments</h2>
-        <p className="mt-1 font-body text-body-sm text-light-on-surface-variant">
-          The roster and member lists assign from this catalogue. Removing a department clears it on members who had it.
-        </p>
+      <div className="flex items-start justify-between gap-gutter-sm">
+        <div>
+          <h2 className="font-title text-title-lg text-light-on-surface">Departments</h2>
+          <p className="mt-1 font-body text-body-sm text-light-on-surface-variant">
+            The roster and member lists assign from this catalogue. Removing a department clears it on members who had it.
+          </p>
+        </div>
+        <Button variant="secondary" onClick={() => setSheetOpen(true)} className="shrink-0">
+          <Icon name="add" className="text-[18px]" />
+          Add department
+        </Button>
       </div>
 
       {isLoading ? (
@@ -57,25 +48,17 @@ export function DepartmentsCard() {
           ))}
           {(data ?? []).length === 0 ? (
             <li className="py-4 text-center font-body text-body-sm text-light-on-surface-variant">
-              No departments yet. Add the first one below — members can use free text until then.
+              No departments yet. Add the first one with Add department — members can use free text until then.
             </li>
           ) : null}
         </ul>
       )}
 
-      <form onSubmit={add} className="flex items-center gap-gutter-sm">
-        <Input
-          value={name}
-          onChange={(e) => setName(e.target.value.slice(0, 80))}
-          placeholder="e.g. Client Success"
-          className="h-11 max-w-72 rounded-xl"
-          aria-label="New department name"
-        />
-        <Button type="submit" disabled={create.isPending || !name.trim()}>
-          {create.isPending ? "Adding…" : "Add"}
-        </Button>
-      </form>
-      {error ? <p role="alert" className="font-body text-body-sm text-light-error">{error}</p> : null}
+      <AddDepartmentsSheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        existing={(data ?? []).map((d) => d.name)}
+      />
     </Card>
   )
 }
