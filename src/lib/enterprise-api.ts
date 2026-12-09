@@ -70,6 +70,18 @@ export function clearEnterpriseSession() {
   deleteCookie(TOKEN_COOKIE_NAME);
 }
 
+// ends the session on the server and clears it locally; never throws, so
+// the user always lands back on the login page
+export async function enterpriseSignOut(): Promise<void> {
+  try {
+    await enterpriseApiRequest("/enterprise/auth/logout", { method: "POST" });
+  } catch {
+    /* stale token: the local cleanup below is what matters */
+  } finally {
+    clearEnterpriseSession();
+  }
+}
+
 // a request that never answers would leave its button spinning, so every call gives up after a while
 async function fetchWithTimeout(url: string, init: RequestInit, ms: number): Promise<Response> {
   const controller = new AbortController();
@@ -376,6 +388,12 @@ export async function enterpriseTopupInitialize(input: {
   };
 }> {
   return enterpriseApiRequest("/enterprise/billing/topup", { method: "POST", body: input });
+}
+
+export async function enterpriseQuoteRequest(input: { seats?: number; message?: string }): Promise<{
+  success: boolean;
+}> {
+  return enterpriseApiRequest("/enterprise/quote", { method: "POST", body: input });
 }
 
 export type EnterprisePaymentMethod = {

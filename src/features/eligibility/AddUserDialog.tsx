@@ -132,7 +132,7 @@ export function AddUserDialog({ open, onOpenChange }: { open: boolean; onOpenCha
                 autoFocus
               />
               <Button type="submit" disabled={busy}>
-                {busy ? "Looking up…" : "Look up"}
+                {busy ? "Adding employee…" : "Add Employee"}
               </Button>
             </form>
           ) : null}

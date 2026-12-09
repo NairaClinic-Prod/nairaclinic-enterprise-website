@@ -14,8 +14,9 @@ type Gate =
 
 // every dashboard page renders only with a live enterprise session;
 // otherwise the user is sent to /login and brought back afterwards.
-// an unpaid subscription keeps the sidebar but locks the content area
-// behind the pay panel.
+// an unpaid subscription — including an org that has never made any payment,
+// whether or not the admin has set a price — keeps the sidebar but locks
+// the content area behind the pay panel.
 export function EnterpriseGuard({ children }: { children: ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -59,23 +60,37 @@ export function EnterpriseGuard({ children }: { children: ReactNode }) {
   }, [router, pathname, round])
 
   if (gate.state !== "ready") {
-    const locked = gate.state === "locked"
+    if (gate.state !== "locked") {
+      return (
+        <div className="flex min-h-screen flex-col lg:h-screen lg:flex-row lg:overflow-hidden">
+          <Sidebar />
+          <main className="grid min-w-0 flex-1 place-items-center p-gutter-lg lg:h-screen lg:min-h-0 lg:overflow-y-auto lg:p-page-margin">
+            <BrandLoader label="Checking sign-in" />
+          </main>
+        </div>
+      )
+    }
+    // the real dashboard renders underneath, blurred and inert, so the lock
+    // panel sits over a preview of the product instead of a plain background
     return (
       <div className="flex min-h-screen flex-col lg:h-screen lg:flex-row lg:overflow-hidden">
         <Sidebar />
-        <main className="grid min-w-0 flex-1 place-items-center p-gutter-lg lg:h-screen lg:min-h-0 lg:overflow-y-auto lg:p-page-margin">
-          {locked ? (
-            <SubscriptionLockScreen
-              subscription={gate.subscription}
-              orgName={gate.orgName}
-              onPaid={() => {
-                setGate({ state: "checking" })
-                setRound((n) => n + 1)
-              }}
-            />
-          ) : (
-            <BrandLoader label="Checking sign-in" />
-          )}
+        <main className="min-w-0 flex-1 p-gutter-lg lg:h-screen lg:min-h-0 lg:overflow-y-auto lg:p-page-margin">
+          <div inert aria-hidden="true" className="pointer-events-none mx-auto flex max-w-7xl select-none flex-col gap-gutter-lg blur-sm">
+            {children}
+          </div>
+          <div className="fixed inset-0 z-[60] flex overflow-y-auto bg-background/60 p-gutter-lg lg:left-60">
+            <div className="m-auto w-full max-w-md">
+              <SubscriptionLockScreen
+                subscription={gate.subscription}
+                orgName={gate.orgName}
+                onPaid={() => {
+                  setGate({ state: "checking" })
+                  setRound((n) => n + 1)
+                }}
+              />
+            </div>
+          </div>
         </main>
       </div>
     )

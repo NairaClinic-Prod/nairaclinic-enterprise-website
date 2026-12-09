@@ -2,12 +2,14 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
+import { useState } from "react"
 import { Icon } from "@/components/common/Icon"
 import { Badge } from "@/components/ui/badge"
 import { brand, navItems, type NavItem } from "@/data/navigation"
 import { ThemeToggle } from "@/components/common/ThemeToggle"
 import { useEnterpriseContract, useEnterpriseInvites } from "@/hooks/use-enterprise-queries"
+import { enterpriseSignOut } from "@/lib/enterprise-api"
 import { cn } from "@/lib/utils"
 import { useShellStore } from "@/stores/shell-store"
 
@@ -71,6 +73,31 @@ function PlanCard() {
   )
 }
 
+function SignOutButton() {
+  const router = useRouter()
+  const [signingOut, setSigningOut] = useState(false)
+
+  const signOut = async () => {
+    if (signingOut) return
+    setSigningOut(true)
+    await enterpriseSignOut()
+    router.replace("/login")
+    router.refresh()
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => void signOut()}
+      disabled={signingOut}
+      className="flex cursor-pointer items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-60"
+    >
+      <Icon name="logout" className="text-[18px]" />
+      <span className="truncate">{signingOut ? "Signing out…" : "Sign out"}</span>
+    </button>
+  )
+}
+
 export function Sidebar() {
   const pathname = usePathname()
   const navOpen = useShellStore((state) => state.navOpen)
@@ -118,6 +145,7 @@ export function Sidebar() {
           {navItems.map((item) => (
             <NavLink key={item.label} item={item} active={pathname === item.href} badge={badgeFor(item.href)} />
           ))}
+          <SignOutButton />
         </nav>
       </div>
 
