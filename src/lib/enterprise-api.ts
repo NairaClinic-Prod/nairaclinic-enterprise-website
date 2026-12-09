@@ -151,11 +151,97 @@ export async function enterpriseLinkLogin(input: { ticket: string }): Promise<{
   return enterpriseApiRequest("/enterprise/auth/link", { method: "POST", body: input });
 }
 
-export async function enterpriseUpdatePassword(input: { password: string }): Promise<{
+export async function enterpriseUpdatePassword(input: { password: string; currentPassword?: string }): Promise<{
   success: boolean;
   data: { token: string; expiresAt: string; mustResetPassword: boolean };
 }> {
   return enterpriseApiRequest("/enterprise/auth/password", { method: "POST", body: input });
+}
+
+export type EnterpriseOrgProfile = {
+  id: string;
+  name: string;
+  code: string;
+  email: string;
+  phone: string;
+  require2fa: boolean;
+  isActive: boolean;
+  pmpmKobo: number | null;
+  capKobo: number | null;
+  seats: number | null;
+  activationTargetPct: number;
+  address: string | null;
+  altEmail: string | null;
+  altPhone: string | null;
+  createdAt: string;
+};
+
+export type EnterpriseMe = {
+  userId: string;
+  email: string;
+  name: string | null;
+  department: string | null;
+  monthlyCapKobo: number | null;
+  twoFactorEnabled: boolean;
+  mustResetPassword: boolean;
+  locked: boolean;
+};
+
+export type EnterpriseDepartment = { id: string; name: string };
+
+export async function enterpriseProfile(): Promise<{
+  success: boolean;
+  data: { org: EnterpriseOrgProfile; me: EnterpriseMe; departments: EnterpriseDepartment[] };
+}> {
+  return enterpriseApiRequest("/enterprise/profile");
+}
+
+export async function enterpriseUpdateOrg(input: {
+  address?: string;
+  altEmail?: string;
+  altPhone?: string;
+  activationTargetPct?: number;
+}): Promise<{ success: boolean; data: { org: EnterpriseOrgProfile } }> {
+  return enterpriseApiRequest("/enterprise/org", { method: "PATCH", body: input });
+}
+
+export async function enterpriseListDepartments(): Promise<{
+  success: boolean;
+  data: { departments: EnterpriseDepartment[] };
+}> {
+  return enterpriseApiRequest("/enterprise/departments");
+}
+
+export async function enterpriseCreateDepartment(input: { name: string }): Promise<{
+  success: boolean;
+  data: { department: EnterpriseDepartment };
+}> {
+  return enterpriseApiRequest("/enterprise/departments", { method: "POST", body: input });
+}
+
+export async function enterpriseDeleteDepartment(id: string): Promise<{ success: boolean }> {
+  return enterpriseApiRequest(`/enterprise/departments/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+export async function enterpriseSetupTwoFactor(): Promise<{
+  success: boolean;
+  data: { setup: { secret: string; otpauthUrl: string; qrSvg: string } };
+}> {
+  return enterpriseApiRequest("/enterprise/auth/2fa/setup", { method: "POST" });
+}
+
+export async function enterpriseVerifyTwoFactor(input: { code: string }): Promise<{
+  success: boolean;
+  data: { token: string; expiresAt: string; backupCodes: string[]; mustResetPassword: boolean };
+}> {
+  return enterpriseApiRequest("/enterprise/auth/2fa/verify", { method: "POST", body: input });
+}
+
+export async function enterpriseDisableTwoFactor(input: { password: string }): Promise<{
+  success: boolean;
+  data: { token: string; expiresAt: string; mustResetPassword: boolean; require2fa: boolean };
+}> {
+  return enterpriseApiRequest("/enterprise/auth/2fa/disable", { method: "POST", body: input });
 }
 
 export type EnterpriseAnalytics = {
@@ -169,6 +255,7 @@ export type EnterpriseAnalytics = {
     activeQuarter: number;
     seats: number | null;
     utilizationBase: number;
+    activationTargetPct: number;
     utilizationPct: number;
     quarterVisits: number;
     quarterGrowthPct: number | null;
@@ -203,8 +290,11 @@ export async function enterpriseAnalytics(): Promise<{ success: boolean; data: E
 
 export async function enterpriseUpdateMember(
   userId: string,
-  input: { department?: string },
-): Promise<{ success: boolean; data: { member: { userId: string; department: string | null } } }> {
+  input: { department?: string; monthlyCapKobo?: number },
+): Promise<{
+  success: boolean;
+  data: { member: { userId: string; department: string | null; monthlyCapKobo: number | null } };
+}> {
   return enterpriseApiRequest(`/enterprise/members/${encodeURIComponent(userId)}`, { method: "PATCH", body: input });
 }
 
@@ -280,6 +370,8 @@ export type EnterpriseMember = {
   userId: string;
   name: string | null;
   department: string | null;
+  monthlyCapKobo: number | null;
+  monthSpentKobo: number;
   email: string | null;
   phone: string | null;
   active: boolean;

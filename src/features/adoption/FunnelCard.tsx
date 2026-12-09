@@ -60,7 +60,7 @@ export function FunnelCard() {
                 : "Every invited employee has activated."}
             </p>
             <span className="font-mono text-mono-sm text-light-primary tabular-nums">
-              Target: 95% activation
+              Target: {(data?.summary.activationTargetPct ?? 95).toFixed(0)}% activation
             </span>
           </div>
         </div>

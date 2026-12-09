@@ -15,7 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { seatFilters } from "@/data/eligibility"
-import { useEnterpriseRoster, useUpdateMemberDepartment, type EnterpriseStaffMember } from "@/hooks/use-enterprise-queries"
+import { useDepartments, useEnterpriseRoster, useUpdateMemberDepartment, type EnterpriseStaffMember } from "@/hooks/use-enterprise-queries"
 import { cn } from "@/lib/utils"
 import { useEligibilityStore } from "@/stores/eligibility-store"
 
@@ -46,6 +46,8 @@ function DepartmentCell({ member }: { member: EnterpriseStaffMember }) {
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState(member.department ?? "")
   const update = useUpdateMemberDepartment()
+  const { data: catalogue } = useDepartments()
+  const options = catalogue ?? []
 
   if (!editing) {
     return (
@@ -59,6 +61,40 @@ function DepartmentCell({ member }: { member: EnterpriseStaffMember }) {
       </button>
     )
   }
+
+  const save = (department: string) => {
+    update.mutate({ userId: member.userId, department }, { onSuccess: () => setEditing(false) })
+  }
+
+  if (options.length) {
+    return (
+      <span className="inline-flex items-center gap-1">
+        <select
+          value={options.some((d) => d.name === value) ? value : ""}
+          onChange={(e) => save(e.target.value)}
+          disabled={update.isPending}
+          autoFocus
+          className="h-8 max-w-40 rounded-md border border-border bg-card px-2 font-body text-body-md text-light-on-surface"
+          aria-label="Department"
+        >
+          <option value="">Unassigned</option>
+          {options.map((d) => (
+            <option key={d.id} value={d.name}>{d.name}</option>
+          ))}
+        </select>
+        <button
+          type="button"
+          disabled={update.isPending}
+          onClick={() => setEditing(false)}
+          className="rounded-md px-1 py-1 font-body text-body-md text-light-on-surface-variant hover:text-light-on-surface disabled:opacity-50"
+          aria-label="Cancel"
+        >
+          ✕
+        </button>
+      </span>
+    )
+  }
+
   return (
     <span className="inline-flex items-center gap-1">
       <input
@@ -72,7 +108,7 @@ function DepartmentCell({ member }: { member: EnterpriseStaffMember }) {
       <button
         type="button"
         disabled={update.isPending}
-        onClick={() => update.mutate({ userId: member.userId, department: value.trim() }, { onSuccess: () => setEditing(false) })}
+        onClick={() => save(value.trim())}
         className="rounded-md px-2 py-1 font-label text-label-sm text-light-primary hover:bg-light-primary/10 disabled:opacity-50"
       >
         Save

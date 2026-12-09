@@ -23,6 +23,7 @@ export type EnterpriseStaffMember = {
   userId: string
   name: string | null
   department: string | null
+  monthlyCapKobo: number | null
   email: string | null
   phone: string | null
   membershipActive: boolean
@@ -194,7 +195,97 @@ export function useUpdateMemberDepartment() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["enterprise", "members"] })
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "roster"] })
       queryClient.invalidateQueries({ queryKey: ["enterprise", "analytics"] })
+    },
+  })
+}
+
+export type EnterpriseProfileData = {
+  org: import("@/lib/enterprise-api").EnterpriseOrgProfile
+  me: import("@/lib/enterprise-api").EnterpriseMe
+  departments: import("@/lib/enterprise-api").EnterpriseDepartment[]
+}
+
+export function useEnterpriseProfile() {
+  return useQuery({
+    queryKey: ["enterprise", "profile"],
+    queryFn: async (): Promise<EnterpriseProfileData> => {
+      const { enterpriseProfile } = await import("@/lib/enterprise-api")
+      return (await enterpriseProfile()).data
+    },
+    staleTime: 30_000,
+    retry: false,
+  })
+}
+
+export function useUpdateOrg() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: { address?: string; altEmail?: string; altPhone?: string; activationTargetPct?: number }) => {
+      const { enterpriseUpdateOrg } = await import("@/lib/enterprise-api")
+      return (await enterpriseUpdateOrg(input)).data.org
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "profile"] })
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "analytics"] })
+    },
+  })
+}
+
+export function useDepartments() {
+  return useQuery({
+    queryKey: ["enterprise", "departments"],
+    queryFn: async () => {
+      const { enterpriseListDepartments } = await import("@/lib/enterprise-api")
+      return (await enterpriseListDepartments()).data.departments
+    },
+    staleTime: 30_000,
+    retry: false,
+  })
+}
+
+export function useCreateDepartment() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (name: string) => {
+      const { enterpriseCreateDepartment } = await import("@/lib/enterprise-api")
+      return (await enterpriseCreateDepartment({ name })).data.department
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "departments"] })
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "profile"] })
+    },
+  })
+}
+
+export function useDeleteDepartment() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { enterpriseDeleteDepartment } = await import("@/lib/enterprise-api")
+      return enterpriseDeleteDepartment(id)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "departments"] })
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "profile"] })
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "members"] })
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "roster"] })
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "analytics"] })
+    },
+  })
+}
+
+export function useUpdateMemberCap() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ userId, monthlyCapKobo }: { userId: string; monthlyCapKobo: number | null }) => {
+      const { enterpriseUpdateMember } = await import("@/lib/enterprise-api")
+      return (await enterpriseUpdateMember(userId, { monthlyCapKobo: monthlyCapKobo ?? 0 })).data.member
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "members"] })
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "roster"] })
     },
   })
 }

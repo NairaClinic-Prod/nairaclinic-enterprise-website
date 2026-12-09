@@ -41,6 +41,9 @@ export function MemberSpendCard() {
                 </p>
                 <p className="font-body text-body-sm text-light-on-surface-variant">
                   {m.department?.trim() ? `${m.department} · ` : ""}{m.charges} charge{m.charges === 1 ? "" : "s"} · {m.active ? <Badge variant="success">Active</Badge> : <Badge variant="neutral">Disabled</Badge>}
+                  {m.monthlyCapKobo != null ? (
+                    <> · cap <Credit value={Math.round(m.monthlyCapKobo / 100)} />/mo</>
+                  ) : null}
                 </p>
               </div>
               <span className="shrink-0 font-mono text-mono-md text-light-on-surface tabular-nums">

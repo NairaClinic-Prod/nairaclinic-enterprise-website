@@ -159,7 +159,8 @@ export function RecommendedActions() {
       : []),
   ]
 
-  const actions = [...clinical, ...staffActions]
+  // at most three: clinical signals first, staff hygiene fills what's left
+  const actions = [...clinical, ...staffActions].slice(0, 3)
 
   return (
     <section

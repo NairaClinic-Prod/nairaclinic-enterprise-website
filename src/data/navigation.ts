@@ -10,6 +10,7 @@ export const navItems: NavItem[] = [
   { label: "Adoption & visits", icon: "monitoring", href: "/adoption-visits" },
   { label: "Eligibility", icon: "group", href: "/eligibility", badge: "48" },
   { label: "Plan & billing", icon: "receipt_long", href: "/plan-billing" },
+  { label: "Profile", icon: "person", href: "/profile" },
 ]
 
 export const brand = {
