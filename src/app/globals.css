@@ -13,54 +13,54 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* light by default; the .dark block below restores the mint-on-near-black scheme */
-  --color-accent: #b45309;
-  --color-success: #15803d;
-  --color-warning: #b45309;
+  /* light by default; values mirror the patient website palette exactly */
+  --color-accent: #8b6823;
+  --color-success: #0f6e50;
+  --color-warning: #8b6823;
 
-  --color-light-primary: #0e9f6e;
+  --color-light-primary: #0e6264;
   --color-light-on-primary: #ffffff;
-  --color-light-primary-container: #d9f2e5;
-  --color-light-on-primary-container: #0b3b2a;
-  --color-light-secondary: #e7ece9;
-  --color-light-on-secondary: #10201a;
-  --color-light-secondary-container: #dde5e0;
-  --color-light-on-secondary-container: #10201a;
-  --color-light-tertiary: #2563eb;
+  --color-light-primary-container: #e8f3ec;
+  --color-light-on-primary-container: #005b5a;
+  --color-light-secondary: #e8f3ec;
+  --color-light-on-secondary: #005b5a;
+  --color-light-secondary-container: #e8f3ec;
+  --color-light-on-secondary-container: #005b5a;
+  --color-light-tertiary: #2e90fa;
   --color-light-on-tertiary: #ffffff;
-  --color-light-tertiary-container: #dbeafe;
-  --color-light-on-tertiary-container: #1e40af;
-  --color-light-error: #dc2626;
+  --color-light-tertiary-container: color-mix(in srgb, #2e90fa 12%, #ffffff);
+  --color-light-on-tertiary-container: #2e90fa;
+  --color-light-error: #b4443a;
   --color-light-on-error: #ffffff;
-  --color-light-error-container: #fee2e2;
-  --color-light-on-error-container: #991b1b;
-  --color-light-background: #f7f8f7;
-  --color-light-on-background: #141816;
-  --color-light-surface: #f7f8f7;
-  --color-light-surface-dim: #e3e6e4;
+  --color-light-error-container: color-mix(in srgb, #b4443a 12%, #ffffff);
+  --color-light-on-error-container: #b4443a;
+  --color-light-background: #f6f8f5;
+  --color-light-on-background: #10251e;
+  --color-light-surface: #f6f8f5;
+  --color-light-surface-dim: #e2e7e3;
   --color-light-surface-bright: #ffffff;
   --color-light-surface-container-lowest: #ffffff;
-  --color-light-surface-container-low: #f1f3f2;
-  --color-light-surface-container: #ecefec;
-  --color-light-surface-container-high: #e5e8e6;
-  --color-light-surface-container-highest: #dee2df;
-  --color-light-on-surface: #141816;
-  --color-light-surface-variant: #e3e6e4;
-  --color-light-on-surface-variant: #5b6660;
-  --color-light-outline: #cfd5d1;
-  --color-light-outline-variant: #e3e6e4;
-  --color-light-inverse-surface: #1c211e;
-  --color-light-inverse-on-surface: #f2f3f5;
-  --color-light-inverse-primary: #6fd6a6;
+  --color-light-surface-container-low: #f2f5f2;
+  --color-light-surface-container: #e8f3ec;
+  --color-light-surface-container-high: #e4f2ea;
+  --color-light-surface-container-highest: #e2e7e3;
+  --color-light-on-surface: #10251e;
+  --color-light-surface-variant: #e2e7e3;
+  --color-light-on-surface-variant: #516155;
+  --color-light-outline: #e2e7e3;
+  --color-light-outline-variant: #e2e7e3;
+  --color-light-inverse-surface: #10251e;
+  --color-light-inverse-on-surface: #f6f8f5;
+  --color-light-inverse-primary: #0e6264;
 
-  --color-sidebar: #fbfcfb;
-  --color-sidebar-foreground: #1c211e;
-  --color-info: #2563eb;
-  --color-chart-1: #0e9f6e;
-  --color-chart-2: #2563eb;
-  --color-chart-3: #d97706;
-  --color-chart-4: #dc2626;
-  --color-chart-5: #7c3aed;
+  --color-sidebar: #ffffff;
+  --color-sidebar-foreground: #10251e;
+  --color-info: #2e90fa;
+  --color-chart-1: #0e6264;
+  --color-chart-2: #5aa897;
+  --color-chart-3: #e0a93a;
+  --color-chart-4: #7a6aa8;
+  --color-chart-5: #b4443a;
 
   --radius-sm: 4px;
   --radius-default: 8px;
@@ -146,56 +146,56 @@
   --text-mono-sm--font-weight: 500;
 }
 
-/* dark mode: the original mint-on-near-black scheme, applied when
+/* dark mode: mirrors the patient website dark palette, applied when
    next-themes puts .dark on <html> */
 .dark {
-  --color-accent: #fbbf24;
-  --color-success: #4ade80;
-  --color-warning: #fbbf24;
+  --color-accent: #f0c76a;
+  --color-success: #4cc38a;
+  --color-warning: #f0c76a;
 
-  --color-light-primary: #6fd6a6;
-  --color-light-on-primary: #0b1f17;
-  --color-light-primary-container: #1d2b23;
-  --color-light-on-primary-container: #d9f2e5;
-  --color-light-secondary: #e6e7ea;
-  --color-light-on-secondary: #0e0f11;
-  --color-light-secondary-container: #1d1f23;
-  --color-light-on-secondary-container: #e6e7ea;
-  --color-light-tertiary: #2e90fa;
-  --color-light-on-tertiary: #ffffff;
-  --color-light-tertiary-container: #1b1c20;
-  --color-light-on-tertiary-container: #bfdbfe;
-  --color-light-error: #ef4444;
-  --color-light-on-error: #fff1f1;
-  --color-light-error-container: #2b1d1d;
-  --color-light-on-error-container: #fca5a5;
-  --color-light-background: #0e0f11;
-  --color-light-on-background: #f2f3f5;
-  --color-light-surface: #0e0f11;
-  --color-light-surface-dim: #26282c;
-  --color-light-surface-bright: #16171a;
-  --color-light-surface-container-lowest: #16171a;
-  --color-light-surface-container-low: #1a1b1f;
-  --color-light-surface-container: #1b1c20;
-  --color-light-surface-container-high: #1d1f23;
-  --color-light-surface-container-highest: #1f2125;
-  --color-light-on-surface: #f2f3f5;
-  --color-light-surface-variant: #26282c;
-  --color-light-on-surface-variant: #9a9ca3;
-  --color-light-outline: #2a2c31;
-  --color-light-outline-variant: #26282c;
-  --color-light-inverse-surface: #e6e7ea;
-  --color-light-inverse-on-surface: #0e0f11;
-  --color-light-inverse-primary: #0f5238;
+  --color-light-primary: #3db3a8;
+  --color-light-on-primary: #04211e;
+  --color-light-primary-container: #173229;
+  --color-light-on-primary-container: #8fd8c9;
+  --color-light-secondary: #173229;
+  --color-light-on-secondary: #8fd8c9;
+  --color-light-secondary-container: #173229;
+  --color-light-on-secondary-container: #8fd8c9;
+  --color-light-tertiary: #7cc9b5;
+  --color-light-on-tertiary: #04211e;
+  --color-light-tertiary-container: #153332;
+  --color-light-on-tertiary-container: #7cc9b5;
+  --color-light-error: #e5786b;
+  --color-light-on-error: #04211e;
+  --color-light-error-container: color-mix(in srgb, #e5786b 16%, #111c18);
+  --color-light-on-error-container: #e5786b;
+  --color-light-background: #0b1411;
+  --color-light-on-background: #e7f0ea;
+  --color-light-surface: #0b1411;
+  --color-light-surface-dim: #22322b;
+  --color-light-surface-bright: #111c18;
+  --color-light-surface-container-lowest: #111c18;
+  --color-light-surface-container-low: #16231e;
+  --color-light-surface-container: #173229;
+  --color-light-surface-container-high: #1a3a30;
+  --color-light-surface-container-highest: #22322b;
+  --color-light-on-surface: #e7f0ea;
+  --color-light-surface-variant: #22322b;
+  --color-light-on-surface-variant: #94a89d;
+  --color-light-outline: #22322b;
+  --color-light-outline-variant: #22322b;
+  --color-light-inverse-surface: #e7f0ea;
+  --color-light-inverse-on-surface: #0b1411;
+  --color-light-inverse-primary: #0e6264;
 
-  --color-sidebar: #131416;
-  --color-sidebar-foreground: #d7d9dd;
-  --color-info: #60a5fa;
-  --color-chart-1: #6fd6a6;
-  --color-chart-2: #2e90fa;
-  --color-chart-3: #fbbf24;
-  --color-chart-4: #ef4444;
-  --color-chart-5: #a78bfa;
+  --color-sidebar: #0e1814;
+  --color-sidebar-foreground: #e7f0ea;
+  --color-info: #7cc9b5;
+  --color-chart-1: #3db3a8;
+  --color-chart-2: #7cc9b5;
+  --color-chart-3: #f0c76a;
+  --color-chart-4: #a58fd0;
+  --color-chart-5: #e5786b;
 }
 
 @theme inline {
