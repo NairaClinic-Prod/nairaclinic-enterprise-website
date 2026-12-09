@@ -1,23 +1,65 @@
 "use client"
 
 import { Badge } from "@/components/ui/badge"
+import { BrandLoader } from "@/components/BrandLoader"
 import { Card } from "@/components/ui/card"
-import { useEnterpriseRoster } from "@/hooks/use-enterprise-queries"
+import { useEnterpriseAnalytics } from "@/hooks/use-enterprise-queries"
+
+function growthBadge(value: number | null): { text: string; tone: "success" | "warning" | "neutral" } {
+  if (value === null) return { text: "new", tone: "neutral" }
+  return { text: `${value > 0 ? "+" : ""}${value.toFixed(1)}%`, tone: value < 0 ? "warning" : "success" }
+}
 
 export function KpiStrip() {
-  const { data: staff, isLoading } = useEnterpriseRoster()
-  const list = staff ?? []
-  const active = list.filter((m) => m.membershipActive && m.accountActive)
-  const with2fa = active.filter((m) => m.twoFactorEnabled)
-  const locked = list.filter((m) => m.locked)
-  const coverage = active.length ? Math.round((with2fa.length / active.length) * 100) : 0
+  const { data, isLoading } = useEnterpriseAnalytics()
+  const a = data?.adoption
+  const s = data?.summary
+  const seats = s?.seats ?? s?.covered ?? 0
+  const quarter = `Q${Math.floor(new Date().getMonth() / 3) + 1}`
+
+  const activation = growthBadge(a?.activationGrowth ?? null)
+  const repeat = growthBadge(a?.repeatGrowth ?? null)
 
   const kpis = [
-    { label: "Staff on roster", value: isLoading ? "…" : String(list.length), badge: "Live", badgeTone: "success" as const, detail: `${active.length} with sign-in access` },
-    { label: "Two-factor coverage", value: isLoading ? "…" : `${coverage}%`, badge: coverage === 100 ? "Complete" : "Incomplete", badgeTone: coverage === 100 ? ("success" as const) : ("warning" as const), detail: `${with2fa.length} of ${active.length} active staff` },
-    { label: "Locked seats", value: isLoading ? "…" : String(locked.length), badge: locked.length ? "Attention" : "None", badgeTone: locked.length ? ("error" as const) : ("neutral" as const), detail: "locked after failed sign-ins" },
-    { label: "Pending two-factor", value: isLoading ? "…" : String(active.length - with2fa.length), badge: active.length - with2fa.length ? "Follow up" : "Done", badgeTone: active.length - with2fa.length ? ("warning" as const) : ("success" as const), detail: "active staff without an authenticator" },
+    {
+      label: "Account activation rate",
+      value: isLoading ? "…" : `${(a?.activationPct ?? 0).toFixed(1)}%`,
+      badge: activation.text,
+      badgeTone: activation.tone,
+      detail: isLoading ? "…" : `${(s?.covered ?? 0).toLocaleString("en-NG")} / ${seats.toLocaleString("en-NG")} seats`,
+    },
+    {
+      label: "Repeat visit rate",
+      value: isLoading ? "…" : `${(a?.repeatPct ?? 0).toFixed(1)}%`,
+      badge: repeat.text,
+      badgeTone: repeat.tone,
+      detail: isLoading ? "…" : `${(a?.repeatCount ?? 0).toLocaleString("en-NG")} members with 2+ visits`,
+    },
+    {
+      label: "Visits per active member",
+      value: isLoading ? "…" : (a?.visitsPerActive ?? 0).toFixed(2),
+      badge: s?.csatAvg == null ? "no ratings" : `${s.csatAvg.toFixed(1)} CSAT`,
+      badgeTone: "neutral" as const,
+      detail: isLoading ? "…" : `${(s?.quarterVisits ?? 0).toLocaleString("en-NG")} total ${quarter} visits`,
+    },
+    {
+      label: "Monthly portal logins",
+      value: isLoading ? "…" : `${(a?.portalPct ?? 0).toFixed(1)}%`,
+      badge: s?.medianWaitMins == null ? "no waits yet" : `${s.medianWaitMins}m wait`,
+      badgeTone: "neutral" as const,
+      detail: isLoading ? "…" : `${(a?.portalCount ?? 0).toLocaleString("en-NG")} active app users`,
+    },
   ]
+
+  if (isLoading) {
+    return (
+      <section aria-label="Utilization and engagement key metrics">
+        <Card className="items-center">
+          <BrandLoader overlay={false} size={48} label="Loading metrics…" />
+        </Card>
+      </section>
+    )
+  }
 
   return (
     <section

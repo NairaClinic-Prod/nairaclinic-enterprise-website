@@ -2,57 +2,62 @@
 
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { BrandLoader } from "@/components/BrandLoader"
-import { Credit } from "@/components/common/CreditMark"
-import { Metric } from "@/components/common/Metric"
+import { EmptyState } from "@/components/common/EmptyState"
 import { useEnterpriseAnalytics } from "@/hooks/use-enterprise-queries"
 
 export function ResolutionOutcomesCard() {
   const { data, isLoading } = useEnterpriseAnalytics()
-  const outcomes = data?.outcomes
-  const total = (outcomes?.completedVisits ?? 0) + (outcomes?.refundedVisits ?? 0)
+  const d = data?.adoption.dispositions
+  const quarterVisits = data?.summary.quarterVisits ?? 0
+
+  const rows = d
+    ? [
+        { label: "Resolved virtually", value: `${d.resolvedPct.toFixed(1)}%`, tone: "text-light-primary" },
+        { label: "In-network specialist referral", value: `${d.specialistPct.toFixed(1)}%`, tone: null },
+        { label: "Outpatient lab / imaging", value: `${d.labPct.toFixed(1)}%`, tone: null },
+      ]
+    : []
 
   return (
     <Card className="h-full justify-between gap-gutter-md">
       <CardHeader>
         <CardTitle>Care resolution outcomes</CardTitle>
-        <CardDescription>How employee cases resolve, de-identified</CardDescription>
+        <CardDescription>Clinical disposition after virtual consult</CardDescription>
       </CardHeader>
 
       {isLoading ? (
-        <BrandLoader overlay={false} size={48} />
-      ) : !total ? (
-        <div className="py-6 text-center font-body text-body-sm text-light-on-surface-variant">
-          No completed visits yet. Outcomes appear once care is used.
-        </div>
+        <BrandLoader overlay={false} size={48} label="Loading outcomes…" />
+      ) : !d || !quarterVisits ? (
+        <EmptyState
+          icon="monitoring"
+          title="No outcomes data yet"
+          text="Resolution outcomes appear once this quarter's visits resolve."
+        />
       ) : (
-        <div className="flex flex-col gap-gutter-md">
-          <div>
-            <span className="font-label text-label-md text-light-on-surface-variant">Completed visits</span>
-            <div className="font-headline text-headline-lg text-light-on-surface tabular-nums">
-              {outcomes!.completedVisits.toLocaleString("en-NG")}
+        <div className="flex flex-col gap-gutter-sm">
+          <div className="flex flex-col">
+            {rows.map((r) => (
+              <div key={r.label} className="flex items-center justify-between gap-2 border-b border-border py-2.5 last:border-b-0">
+                <span className="font-body text-body-md text-light-on-surface">{r.label}</span>
+                <span className={`font-mono text-mono-md tabular-nums ${r.tone ?? "text-light-on-surface"}`}>
+                  {r.value}
+                </span>
+              </div>
+            ))}
+            <div className="flex items-center justify-between gap-2 border-b border-border py-2.5 last:border-b-0">
+              <span className="font-body text-body-md text-light-on-surface">Escalated to ER / urgent</span>
+              <span className="font-mono text-mono-md text-light-on-surface-variant tabular-nums">—</span>
             </div>
-            <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-              <Credit value={Math.round(outcomes!.completedKobo / 100)} /> credit used
-            </span>
           </div>
-          <div className="grid grid-cols-2 gap-gutter-md">
-            <Metric
-              label="Resolution rate"
-              value={`${total ? Math.round((outcomes!.completedVisits / total) * 100) : 0}%`}
-              tone="primary"
-            />
-            <Metric
-              label="Reversed"
-              value={String(outcomes!.refundedVisits)}
-              tone={outcomes!.refundedVisits ? "default" : "primary"}
-            />
-          </div>
-          {outcomes!.refundedVisits ? (
-            <p className="font-body text-body-sm text-light-on-surface-variant">
-              {outcomes!.refundedVisits} cancelled visit{outcomes!.refundedVisits === 1 ? " was" : "s were"} refunded back
-              to credit (<Credit value={Math.round(outcomes!.refundedKobo / 100)} />).
+          <div className="rounded-xl bg-light-surface-container-low p-gutter-md">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-label text-label-md text-light-on-surface">HIPAA privacy threshold</span>
+              <span className="font-mono text-mono-sm text-light-on-surface-variant">Enforced</span>
+            </div>
+            <p className="mt-1 font-body text-body-sm text-light-on-surface-variant">
+              Categories with fewer than 25 members are suppressed from department breakouts.
             </p>
-          ) : null}
+          </div>
         </div>
       )}
     </Card>

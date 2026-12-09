@@ -180,6 +180,21 @@ export type EnterpriseAnalytics = {
   };
   buckets: { bucket: string; label: string; visits: number; creditKobo: number }[];
   eligibility: { enrolledVerified: number; invitedNotActivated: number; needsReview: number };
+  adoption: {
+    activationPct: number;
+    activationGrowth: number | null;
+    repeatPct: number;
+    repeatGrowth: number | null;
+    repeatCount: number;
+    visitsPerActive: number;
+    portalPct: number;
+    portalCount: number;
+    invitedPending: number;
+    funnel: { step: number; label: string; value: number }[];
+    repeatRetentionPct: number;
+    topCategories: { category: string; visits: number; qoqPct: number | null }[];
+    dispositions: { resolvedPct: number; specialistPct: number; labPct: number };
+  };
 };
 
 export async function enterpriseAnalytics(): Promise<{ success: boolean; data: EnterpriseAnalytics }> {
