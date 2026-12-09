@@ -50,7 +50,7 @@ function HeroCard({
 
       <div
         className={cn(
-          "grid gap-gutter-md border-t border-light-outline-variant/40 pt-gutter-md",
+          "grid gap-gutter-md border-t border-border pt-gutter-md",
           metricsClass
         )}
       >

@@ -125,7 +125,7 @@ export function AddCardSheet() {
           {({ values, errors, touched, handleBlur, setFieldValue }) => (
             <Form className="flex flex-1 flex-col justify-between gap-gutter-lg" noValidate>
               <div className="flex flex-col gap-gutter-md">
-                <div className="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant/60 pb-gutter-sm">
+                <div className="flex items-center justify-between gap-gutter-sm border-b border-border pb-gutter-sm">
                   <div>
                     <SheetTitle>Add payment method</SheetTitle>
                     <SheetDescription>
@@ -207,7 +207,7 @@ export function AddCardSheet() {
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-gutter-sm border-t border-light-outline-variant/60 pt-gutter-md">
+              <div className="flex items-center justify-end gap-gutter-sm border-t border-border pt-gutter-md">
                 <SheetClose render={<Button variant="secondary" />}>Cancel</SheetClose>
                 <Button type="submit">Save card</Button>
               </div>

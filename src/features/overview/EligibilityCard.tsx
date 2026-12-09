@@ -27,7 +27,7 @@ export function EligibilityCard() {
         {eligibilitySummary.rows.map((row) => (
           <div
             key={row.label}
-            className="flex items-center justify-between border-b border-light-outline-variant/40 py-2 last:border-b-0"
+            className="flex items-center justify-between border-b border-border py-2 last:border-b-0"
           >
             <span className="font-body text-body-md text-light-on-surface-variant">
               {row.label}

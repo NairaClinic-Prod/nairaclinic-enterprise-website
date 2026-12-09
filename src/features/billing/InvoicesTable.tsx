@@ -43,7 +43,7 @@ export function InvoicesTable() {
       <TableContainer>
         <Table>
           <TableHeader>
-            <TableRow className="border-b border-light-outline-variant/60 bg-light-surface-container-low">
+            <TableRow className="border-b border-border bg-light-surface-container-low">
               <TableHead>Invoice</TableHead>
               <TableHead>Billing period</TableHead>
               <TableHead align="right">Seats</TableHead>

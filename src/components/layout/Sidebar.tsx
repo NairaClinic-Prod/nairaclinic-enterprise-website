@@ -15,16 +15,16 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-gutter-sm rounded-default px-3 py-2.5 font-label text-label-lg outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40",
+        "flex items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium transition-colors",
         item.badge && "justify-between",
         active
-          ? "bg-light-primary text-light-on-primary"
-          : "text-light-on-surface-variant transition-colors duration-120 hover:bg-light-surface-container hover:text-light-on-surface"
+          ? "bg-primary text-primary-foreground shadow-[0_0_0_2px_rgb(111_214_166/0.25)]"
+          : "text-sidebar-foreground hover:bg-muted hover:text-foreground"
       )}
     >
-      <span className="flex items-center gap-gutter-sm">
+      <span className="flex min-w-0 items-center gap-3">
         <Icon name={item.icon} filled={active} className="text-[18px]" />
-        <span>{item.label}</span>
+        <span className="truncate">{item.label}</span>
       </span>
       {item.badge ? <Badge variant="count">{item.badge}</Badge> : null}
     </Link>
@@ -37,18 +37,18 @@ export function Sidebar() {
   const toggleNav = useShellStore((state) => state.toggleNav)
 
   return (
-    <aside className="flex w-full shrink-0 flex-col justify-between gap-gutter-lg border-b border-light-outline-variant/60 bg-light-surface-container-low p-gutter-lg lg:min-h-screen lg:w-60 lg:border-r lg:border-b-0">
-      <div className="flex flex-col gap-gutter-lg">
-        <div className="flex items-center justify-between gap-gutter-sm">
-          <Link href="/overview" className="flex items-center gap-gutter-sm">
-            <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-light-primary">
-              <Image src="/icon.png" width={26} height={26} alt="" priority />
+    <aside className="flex w-full shrink-0 flex-col justify-between overflow-y-auto border-b border-border bg-sidebar text-sidebar-foreground lg:h-screen lg:w-72 lg:overflow-visible lg:border-b-0 lg:border-r">
+      <div className="flex min-h-0 flex-col">
+        <div className="flex items-center justify-between gap-3 px-5 pb-5 pt-6">
+          <Link href="/overview" className="flex min-w-0 items-center gap-3">
+            <span className="relative size-9 shrink-0 overflow-hidden rounded-xl shadow-sm ring-1 ring-black/5" aria-hidden="true">
+              <Image src="/icon.png" alt="" fill sizes="100px" className="object-contain p-[16%]" priority />
             </span>
-            <span>
-              <span className="block font-headline text-headline-md leading-none text-light-on-surface">
+            <span className="min-w-0">
+              <span className="block truncate text-base font-semibold text-foreground">
                 {brand.name}
               </span>
-              <span className="block font-body text-body-sm text-light-on-surface-variant">
+              <span className="block truncate text-xs text-muted-foreground">
                 {brand.tagline}
               </span>
             </span>
@@ -58,7 +58,7 @@ export function Sidebar() {
             aria-label="Toggle navigation"
             aria-expanded={navOpen}
             onClick={toggleNav}
-            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface lg:hidden"
+            className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden"
           >
             <Icon name="menu" className="text-[20px]" />
           </button>
@@ -66,7 +66,7 @@ export function Sidebar() {
 
         <nav
           aria-label="Main navigation"
-          className={cn("flex-col gap-1", navOpen ? "flex" : "hidden lg:flex")}
+          className={cn("min-h-0 flex-col gap-1 px-3 py-4", navOpen ? "flex" : "hidden lg:flex")}
         >
           {navItems.map((item) => (
             <NavLink key={item.label} item={item} active={pathname === item.href} />
@@ -74,21 +74,23 @@ export function Sidebar() {
         </nav>
       </div>
 
-      <div className="hidden flex-col gap-gutter-sm rounded-md border border-light-outline-variant/60 bg-light-surface-container-lowest p-gutter-md lg:flex">
-        <div className="flex items-center justify-between gap-gutter-sm">
-          <span className="font-label text-label-md text-light-on-surface">
-            {planStatus.tier}
-          </span>
-          <Badge role="status" className="gap-1">
-            {planStatus.status}
-          </Badge>
+      <div className="hidden border-t border-border p-4 lg:block">
+        <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-sm font-semibold text-foreground">
+              {planStatus.tier}
+            </span>
+            <Badge role="status">
+              {planStatus.status}
+            </Badge>
+          </div>
+          <p className="text-[13px] text-muted-foreground">
+            {planStatus.sync}
+          </p>
+          <p className="font-mono text-xs tabular-nums text-muted-foreground">
+            {planStatus.renewal}
+          </p>
         </div>
-        <p className="font-body text-body-sm text-light-on-surface-variant">
-          {planStatus.sync}
-        </p>
-        <p className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-          {planStatus.renewal}
-        </p>
       </div>
     </aside>
   )

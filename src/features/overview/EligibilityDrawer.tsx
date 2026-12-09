@@ -20,7 +20,7 @@ export function EligibilityDrawer() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent>
         <div className="flex flex-col gap-gutter-md">
-          <div className="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant/60 pb-gutter-sm">
+          <div className="flex items-center justify-between gap-gutter-sm border-b border-border pb-gutter-sm">
             <div>
               <SheetTitle>Pending eligibility queue</SheetTitle>
               <SheetDescription>
@@ -54,7 +54,7 @@ export function EligibilityDrawer() {
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-gutter-sm border-t border-light-outline-variant/60 pt-gutter-md">
+        <div className="flex items-center justify-end gap-gutter-sm border-t border-border pt-gutter-md">
           <SheetClose render={<Button variant="secondary" />}>Cancel</SheetClose>
           <Button onClick={() => setOpen(false)}>Approve Jan 1 batch</Button>
         </div>

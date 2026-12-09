@@ -6,7 +6,7 @@ function Card({ className, ...props }: React.ComponentProps<"article">) {
     <article
       data-slot="card"
       className={cn(
-        "flex flex-col rounded-md border border-light-outline-variant/60 bg-light-surface-container-lowest p-gutter-lg shadow-sm",
+        "flex flex-col rounded-md border border-border bg-light-surface-container-lowest p-gutter-lg shadow-sm",
         className
       )}
       {...props}
@@ -49,7 +49,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"footer">) {
     <footer
       data-slot="card-footer"
       className={cn(
-        "border-t border-light-outline-variant/40 pt-gutter-sm",
+        "border-t border-border pt-gutter-sm",
         className
       )}
       {...props}

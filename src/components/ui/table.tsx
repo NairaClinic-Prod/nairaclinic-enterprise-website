@@ -6,7 +6,7 @@ function TableContainer({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="table-container"
       className={cn(
-        "w-full overflow-x-auto rounded-md border border-light-outline-variant/60 bg-light-surface-container-lowest shadow-sm",
+        "w-full overflow-x-auto rounded-md border border-border bg-light-surface-container-lowest shadow-sm",
         className
       )}
       {...props}
@@ -33,7 +33,7 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
     <tbody
       data-slot="table-body"
       className={cn(
-        "divide-y divide-light-outline-variant/40 [&>tr]:transition-colors [&>tr]:duration-120 [&>tr:hover]:bg-light-surface-container-low/60",
+        "divide-y divide-border [&>tr]:transition-colors [&>tr]:duration-120 [&>tr:hover]:bg-light-surface-container-low/60",
         className
       )}
       {...props}

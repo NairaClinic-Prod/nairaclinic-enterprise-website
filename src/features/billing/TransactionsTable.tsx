@@ -83,7 +83,7 @@ export function TransactionsTable() {
       <TableContainer>
         <Table>
           <TableHeader>
-            <TableRow className="border-b border-light-outline-variant/60 bg-light-surface-container-low">
+            <TableRow className="border-b border-border bg-light-surface-container-low">
               <TableHead>Date</TableHead>
               <TableHead>Reference</TableHead>
               <TableHead>Initiated by</TableHead>
@@ -144,7 +144,7 @@ export function TransactionsTable() {
           </TableBody>
         </Table>
 
-        <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-t border-light-outline-variant/60 bg-light-surface-container-low px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-t border-border bg-light-surface-container-low px-4 py-3">
           <p className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
             Showing {rows.length} of {transactionTotals.count} transactions
           </p>

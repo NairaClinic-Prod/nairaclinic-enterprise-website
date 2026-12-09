@@ -29,7 +29,7 @@ export function ProcessingCard() {
         ))}
       </ol>
 
-      <div className="grid grid-cols-1 gap-gutter-md border-t border-light-outline-variant/40 pt-gutter-md md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-gutter-md border-t border-border pt-gutter-md md:grid-cols-3">
         {processing.settings.map((setting) => (
           <div
             key={setting.label}

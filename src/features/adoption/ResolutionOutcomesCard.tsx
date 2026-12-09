@@ -17,7 +17,7 @@ export function ResolutionOutcomesCard() {
         {resolutionOutcomes.rows.map((row) => (
           <div
             key={row.label}
-            className="flex items-center justify-between border-b border-light-outline-variant/40 py-3"
+            className="flex items-center justify-between border-b border-border py-3"
           >
             <span className="font-body text-body-md text-light-on-surface">
               {row.label}

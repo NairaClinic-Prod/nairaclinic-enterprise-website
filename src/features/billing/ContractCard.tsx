@@ -16,7 +16,7 @@ export function ContractCard() {
           <Badge className="px-3 py-1">{contract.status}</Badge>
         </CardHeader>
 
-        <div className="grid grid-cols-2 gap-gutter-md border-t border-light-outline-variant/40 pt-gutter-sm sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-gutter-md border-t border-border pt-gutter-sm sm:grid-cols-4">
           {contract.metrics.map((metric) => (
             <Metric key={metric.label} {...metric} />
           ))}

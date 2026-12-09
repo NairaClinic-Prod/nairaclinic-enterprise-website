@@ -32,7 +32,7 @@ export function DepartmentTable() {
       <TableContainer>
         <Table>
           <TableHeader>
-            <TableRow className="border-b border-light-outline-variant/60 bg-light-surface-container-low">
+            <TableRow className="border-b border-border bg-light-surface-container-low">
               <TableHead>Department</TableHead>
               <TableHead align="right">Enrolled</TableHead>
               <TableHead>Active utilization</TableHead>

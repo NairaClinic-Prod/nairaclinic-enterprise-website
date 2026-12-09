@@ -1,9 +1,5 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/yrsa/wght.css";
-@import "@fontsource-variable/red-hat-mono/wght.css";
-@import "@fontsource/lato/latin-400.css";
-@import "@fontsource/lato/latin-700.css";
 
 @font-face {
   font-family: "Material Symbols Outlined Variable";
@@ -15,44 +11,54 @@
 }
 
 @theme {
-  --color-accent: #d97707;
-  --color-success: #15803d;
-  --color-warning: #b45309;
+  /* same dark-only scheme as the admin backoffice: mint on near-black */
+  --color-accent: #fbbf24;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
 
-  --color-light-primary: #0f5238;
-  --color-light-on-primary: #ffffff;
-  --color-light-primary-container: #2d6a4f;
-  --color-light-on-primary-container: #ffffff;
-  --color-light-secondary: #904d00;
-  --color-light-on-secondary: #ffffff;
-  --color-light-secondary-container: #ffede3;
-  --color-light-on-secondary-container: #663500;
-  --color-light-tertiary: #713638;
+  --color-light-primary: #6fd6a6;
+  --color-light-on-primary: #0b1f17;
+  --color-light-primary-container: #1d2b23;
+  --color-light-on-primary-container: #d9f2e5;
+  --color-light-secondary: #e6e7ea;
+  --color-light-on-secondary: #0e0f11;
+  --color-light-secondary-container: #1d1f23;
+  --color-light-on-secondary-container: #e6e7ea;
+  --color-light-tertiary: #2e90fa;
   --color-light-on-tertiary: #ffffff;
-  --color-light-tertiary-container: #ffedec;
-  --color-light-on-tertiary-container: #541f22;
-  --color-light-error: #ba1a1a;
-  --color-light-on-error: #ffffff;
-  --color-light-error-container: #ffdad6;
-  --color-light-on-error-container: #93000a;
-  --color-light-background: #f8faf6;
-  --color-light-on-background: #191c1a;
-  --color-light-surface: #f8faf6;
-  --color-light-surface-dim: #d8dbd7;
-  --color-light-surface-bright: #f8faf6;
-  --color-light-surface-container-lowest: #ffffff;
-  --color-light-surface-container-low: #f2f4f0;
-  --color-light-surface-container: #eceeea;
-  --color-light-surface-container-high: #e7e9e5;
-  --color-light-surface-container-highest: #e1e3df;
-  --color-light-on-surface: #191c1a;
-  --color-light-surface-variant: #dbe5dd;
-  --color-light-on-surface-variant: #404943;
-  --color-light-outline: #707973;
-  --color-light-outline-variant: #bfc9c1;
-  --color-light-inverse-surface: #2e312f;
-  --color-light-inverse-on-surface: #eff1ed;
-  --color-light-inverse-primary: #95d4b3;
+  --color-light-tertiary-container: #1b1c20;
+  --color-light-on-tertiary-container: #bfdbfe;
+  --color-light-error: #ef4444;
+  --color-light-on-error: #fff1f1;
+  --color-light-error-container: #2b1d1d;
+  --color-light-on-error-container: #fca5a5;
+  --color-light-background: #0e0f11;
+  --color-light-on-background: #f2f3f5;
+  --color-light-surface: #0e0f11;
+  --color-light-surface-dim: #26282c;
+  --color-light-surface-bright: #16171a;
+  --color-light-surface-container-lowest: #16171a;
+  --color-light-surface-container-low: #1a1b1f;
+  --color-light-surface-container: #1b1c20;
+  --color-light-surface-container-high: #1d1f23;
+  --color-light-surface-container-highest: #1f2125;
+  --color-light-on-surface: #f2f3f5;
+  --color-light-surface-variant: #26282c;
+  --color-light-on-surface-variant: #9a9ca3;
+  --color-light-outline: #2a2c31;
+  --color-light-outline-variant: #26282c;
+  --color-light-inverse-surface: #e6e7ea;
+  --color-light-inverse-on-surface: #0e0f11;
+  --color-light-inverse-primary: #0f5238;
+
+  --color-sidebar: #131416;
+  --color-sidebar-foreground: #d7d9dd;
+  --color-info: #60a5fa;
+  --color-chart-1: #6fd6a6;
+  --color-chart-2: #2e90fa;
+  --color-chart-3: #fbbf24;
+  --color-chart-4: #ef4444;
+  --color-chart-5: #a78bfa;
 
   --radius-sm: 4px;
   --radius-default: 8px;
@@ -68,12 +74,13 @@
   --spacing-section: 40px;
   --spacing-page-margin: 28px;
 
-  --font-display: "Yrsa Variable", sans-serif;
-  --font-headline: "Yrsa Variable", sans-serif;
-  --font-title: "Lato", sans-serif;
-  --font-body: "Lato", sans-serif;
-  --font-label: "Lato", sans-serif;
-  --font-mono: "Red Hat Mono Variable", monospace;
+  /* same family as the admin backoffice: system sans everywhere */
+  --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-headline: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-title: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-label: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --text-display-lg: 40px;
   --text-display-lg--line-height: 44px;
@@ -159,6 +166,9 @@
 @layer base {
   * {
     @apply border-border;
+  }
+  html {
+    color-scheme: dark;
   }
   body {
     @apply bg-light-surface text-light-on-surface font-body antialiased;
