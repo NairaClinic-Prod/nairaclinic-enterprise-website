@@ -46,7 +46,8 @@ export const spendByService = [
 const spendTotal = spendByService.reduce((sum, item) => sum + item.amount, 0)
 
 function formatMoney(amount: number) {
-  return `₦${amount.toLocaleString("en-NG")}`
+  const whole = Math.round(amount);
+  return `${whole.toLocaleString("en-NG")} credit${whole === 1 ? "" : "s"}`
 }
 
 export const creditHero = {

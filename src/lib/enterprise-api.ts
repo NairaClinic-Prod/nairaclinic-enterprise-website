@@ -1,0 +1,155 @@
+import { getEnterpriseApiBaseUrl } from "./enterprise-api-base";
+
+function getApiBaseUrlOrThrow(): string {
+  const url = getEnterpriseApiBaseUrl();
+  if (url) return url;
+  throw new Error(
+    "Enterprise is not configured. Set NEXT_PUBLIC_API_URL (or NEXT_PUBLIC_API_BASE_URL) to https://api.<DOMAIN>/api/v1.",
+  );
+}
+
+export type EnterpriseSession = {
+  token: string;
+  expiresAt: string; // ISO
+  user?: { id: string; email?: string | null; name?: string | null };
+  org?: { id: string; name: string; code: string; require2fa: boolean };
+};
+
+const SESSION_KEY = "nairaclinic_enterprise_session_v1";
+const TOKEN_COOKIE_NAME = "enterprise_token";
+
+function setCookie(name: string, value: string, days = 1) {
+  if (typeof document === "undefined") return;
+  const maxAge = days * 24 * 60 * 60;
+  const isSecure = window.location.protocol === "https:";
+  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${maxAge}; samesite=lax${isSecure ? "; secure" : ""}`;
+}
+
+function deleteCookie(name: string) {
+  if (typeof document === "undefined") return;
+  document.cookie = `${name}=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+}
+
+export function getEnterpriseSession(): EnterpriseSession | null {
+  if (typeof window === "undefined") return null;
+  const raw = window.localStorage.getItem(SESSION_KEY);
+  if (!raw) {
+    deleteCookie(TOKEN_COOKIE_NAME);
+    return null;
+  }
+  try {
+    const session = JSON.parse(raw) as EnterpriseSession;
+    if (session.expiresAt) {
+      const exp = Date.parse(session.expiresAt);
+      if (!Number.isNaN(exp) && exp <= Date.now()) {
+        clearEnterpriseSession();
+        return null;
+      }
+    }
+    if (session.token) {
+      setCookie(TOKEN_COOKIE_NAME, session.token, 1);
+    }
+    return session;
+  } catch {
+    clearEnterpriseSession();
+    return null;
+  }
+}
+
+export function setEnterpriseSession(session: EnterpriseSession) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  if (session.token) {
+    setCookie(TOKEN_COOKIE_NAME, session.token, 1);
+  }
+}
+
+export function clearEnterpriseSession() {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(SESSION_KEY);
+  deleteCookie(TOKEN_COOKIE_NAME);
+}
+
+// a request that never answers would leave its button spinning, so every call gives up after a while
+async function fetchWithTimeout(url: string, init: RequestInit, ms: number): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (e) {
+    if ((e as Error)?.name === "AbortError") throw new Error("The server took too long to answer. Please try again.");
+    throw new Error("Couldn't reach the server. Check your connection and try again.");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function enterpriseApiRequest<T>(
+  path: string,
+  opts: { method?: string; body?: unknown; token?: string } = {},
+): Promise<T> {
+  const token = opts.token ?? getEnterpriseSession()?.token;
+  const res = await fetchWithTimeout(
+    `${getApiBaseUrlOrThrow()}${path}`,
+    {
+      method: opts.method ?? "GET",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      ...(opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}),
+    },
+    30000,
+  );
+  if (res.status === 401) clearEnterpriseSession();
+  const json = (await res.json().catch(() => null)) as { success?: boolean; message?: string; data?: unknown } | null;
+  if (!res.ok || !json?.success) {
+    throw new Error(json?.message || `Request failed (${res.status}).`);
+  }
+  return json as T;
+}
+
+export type EnterpriseLoginStep = {
+  mfa: "verify" | "setup" | "none";
+  ticket?: string;
+  setup?: { secret: string; otpauthUrl: string; qrSvg: string };
+  token?: string;
+  expiresAt?: string;
+  user?: EnterpriseSession["user"];
+  org?: EnterpriseSession["org"];
+  backupCodes?: string[];
+  backupCodesLeft?: number;
+};
+
+export async function enterpriseLogin(input: {
+  code: string;
+  email: string;
+  password: string;
+}): Promise<{ success: boolean; data: EnterpriseLoginStep }> {
+  return enterpriseApiRequest("/enterprise/auth/login", { method: "POST", body: input });
+}
+
+export async function enterpriseMfaVerify(input: {
+  ticket: string;
+  code: string;
+}): Promise<{ success: boolean; data: EnterpriseLoginStep }> {
+  return enterpriseApiRequest("/enterprise/auth/mfa/verify", { method: "POST", body: input });
+}
+
+export async function enterpriseMe(token?: string): Promise<{ success: boolean; data: { user: unknown } }> {
+  return enterpriseApiRequest("/enterprise/auth/me", { token });
+}
+
+export async function enterpriseCreditRules(): Promise<{
+  success: boolean;
+  data: {
+    rules: {
+      earnThresholdKobo: number;
+      earnHighBonusPercent: number;
+      earnLowBonusKobo: number;
+      spendMultiplier: number;
+    };
+  };
+}> {
+  return enterpriseApiRequest("/enterprise/credit-rules");
+}

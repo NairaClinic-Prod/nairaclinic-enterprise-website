@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Icon } from "@/components/common/Icon"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import {
   Sheet,
   SheetClose,
@@ -11,6 +12,14 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { enterpriseWallet } from "@/data/billing"
+import { enterpriseCreditRules } from "@/lib/enterprise-api"
+import {
+  DEFAULT_ENTERPRISE_CREDIT_RULES,
+  creditForTopupKobo,
+  formatCredits,
+  formatNgn,
+  type EnterpriseCreditRules,
+} from "@/lib/enterprise-credit"
 import { useBillingStore } from "@/stores/billing-store"
 import { cn } from "@/lib/utils"
 
@@ -18,6 +27,17 @@ export function TopUpSheet() {
   const open = useBillingStore((state) => state.topUpOpen)
   const setOpen = useBillingStore((state) => state.setTopUpOpen)
   const [copied, setCopied] = useState(false)
+  const [amountNgn, setAmountNgn] = useState("1000000")
+  const [rules, setRules] = useState<EnterpriseCreditRules>(DEFAULT_ENTERPRISE_CREDIT_RULES)
+
+  useEffect(() => {
+    if (!open) return
+    enterpriseCreditRules()
+      .then((res) => {
+        if (res?.data?.rules) setRules(res.data.rules)
+      })
+      .catch(() => undefined)
+  }, [open ])
 
   const copy = async () => {
     try {
@@ -29,6 +49,9 @@ export function TopUpSheet() {
     }
   }
 
+  const amountKobo = Math.max(0, Math.round((Number(amountNgn) || 0) * 100))
+  const preview = creditForTopupKobo(amountKobo, rules)
+
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent>
@@ -37,12 +60,37 @@ export function TopUpSheet() {
             <div>
               <SheetTitle>Add credit</SheetTitle>
               <SheetDescription>
-                Transfer to your enterprise wallet — credit lands automatically.
+                Transfer to your enterprise wallet — credit lands automatically, with bonus.
               </SheetDescription>
             </div>
             <SheetClose render={<Button variant="icon" aria-label="Close panel" />}>
               <Icon name="close" className="text-[18px]" />
             </SheetClose>
+          </div>
+
+          <div className="flex flex-col gap-gutter-sm">
+            <label htmlFor="topup-amount" className="font-label text-label-md text-light-on-surface">
+              How much will you transfer? (₦)
+            </label>
+            <Input
+              id="topup-amount"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              value={amountNgn}
+              onChange={(e) => setAmountNgn(e.target.value)}
+              className="pl-4 font-mono tabular-nums"
+              placeholder="1000000"
+            />
+            {preview.creditKobo > 0 ? (
+              <p className="font-body text-body-sm text-light-on-surface" aria-live="polite">
+                You transfer <span className="font-semibold tabular-nums">{formatNgn(preview.netKobo)}</span>
+                {" "}→ you get <span className="font-semibold tabular-nums text-light-primary">{formatCredits(preview.creditKobo)}</span>
+                {preview.bonusKobo > 0 ? (
+                  <span className="text-light-on-surface-variant"> (includes {formatCredits(preview.bonusKobo)} bonus)</span>
+                ) : null}
+              </p>
+            ) : null}
           </div>
 
           <div className="flex flex-col gap-gutter-sm rounded-md bg-light-surface-container-low p-gutter-md">
@@ -82,7 +130,7 @@ export function TopUpSheet() {
 
           <ol className="flex list-decimal flex-col gap-1.5 pl-5 font-body text-body-sm text-light-on-surface-variant">
             <li>Transfer any amount from your corporate account.</li>
-            <li>Credit lands in minutes and applies to every bill automatically.</li>
+            <li>Credit lands in minutes, with the bonus above, and applies to every bill automatically.</li>
             <li>Auto top-up still guards you when credit runs low.</li>
           </ol>
         </div>
