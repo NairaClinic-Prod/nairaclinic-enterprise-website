@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Credit } from "@/components/common/CreditMark"
 import { balanceCard } from "@/data/billing"
 import { useBillingStore } from "@/stores/billing-store"
 
@@ -14,7 +15,7 @@ export function BalanceCard() {
         </CardHeader>
 
         <span className="font-headline text-display-lg text-light-on-surface tabular-nums">
-          {balanceCard.value}
+          <Credit value={balanceCard.value} />
         </span>
 
         <div className="flex flex-col gap-gutter-sm">
@@ -27,7 +28,7 @@ export function BalanceCard() {
                 {row.label}
               </span>
               <span className="font-mono text-mono-sm text-light-on-surface tabular-nums">
-                {row.value}
+                {"credit" in row && row.credit && typeof row.value === "number" ? <Credit value={row.value} /> : row.value}
               </span>
             </div>
           ))}

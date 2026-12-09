@@ -1,4 +1,5 @@
 import { SectionHeading } from "@/components/common/SectionHeading"
+import { Credit } from "@/components/common/CreditMark"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -46,7 +47,11 @@ export function RecommendedActions() {
                   textToneClass[item.impactTone]
                 )}
               >
-                {item.impact}
+                {item.impactCredit !== undefined ? (
+                  <><Credit compact value={item.impactCredit} />{item.impactSuffix ? ` ${item.impactSuffix}` : null}</>
+                ) : (
+                  item.impact
+                )}
               </span>
               <Button
                 variant={item.primary ? "primary" : "tonal"}

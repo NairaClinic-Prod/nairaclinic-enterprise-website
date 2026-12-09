@@ -22,7 +22,7 @@ export const overviewHeader = {
     "1,842 employees used virtual care this quarter across general and specialist consultations, pharmacy, and lab.",
 }
 
-type HeroMetric = { label: string; value: string; tone?: TextTone }
+type HeroMetric = { label: string; value: string | number; tone?: TextTone; credit?: boolean }
 
 export const adoptionHero = {
   label: "Active employee utilization",
@@ -43,19 +43,15 @@ export const spendByService = [
   { label: "Lab", amount: 4900000 },
 ]
 
-const spendTotal = spendByService.reduce((sum, item) => sum + item.amount, 0)
-
-function formatMoney(amount: number) {
-  const whole = Math.round(amount);
-  return `${whole.toLocaleString("en-NG")} credit${whole === 1 ? "" : "s"}`
-}
+export const spendTotal = spendByService.reduce((sum, item) => sum + item.amount, 0)
 
 export const creditHero = {
   label: "Credit balance",
   value: creditBalance,
   metrics: spendByService.map((item) => ({
     label: item.label,
-    value: formatMoney(item.amount),
+    value: item.amount,
+    credit: true,
   })) satisfies HeroMetric[],
 }
 
@@ -95,7 +91,8 @@ export const spendBreakdown = {
       const share = (item.amount / spendTotal) * 100
       return {
         label: item.label,
-        figure: `${share.toFixed(1)}% · ${formatMoney(item.amount)}`,
+        share: share.toFixed(1),
+        amount: item.amount,
         width: Math.round(share),
         bar: spendBars[index],
       }

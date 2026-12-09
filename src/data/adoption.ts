@@ -86,7 +86,9 @@ export type RecommendedAction = {
   meta: string
   title: string
   text: string
-  impact: string
+  impact?: string
+  impactCredit?: number
+  impactSuffix?: string
   impactTone: TextTone
   action: string
   primary: boolean
@@ -103,7 +105,8 @@ export const recommendedActions = {
       meta: "18m wait",
       title: "Expand evening therapy capacity",
       text: "Anxiety and burnout visits rose 18% this quarter. Adding off-hours behavioral health slots cuts wait times under 10 minutes.",
-      impact: "-21m credits turnover",
+      impactCredit: -21000000,
+      impactSuffix: "turnover",
       impactTone: "muted",
       action: "Add capacity",
       primary: true,
@@ -114,7 +117,8 @@ export const recommendedActions = {
       meta: "6m wait",
       title: "Push winter urgent-care triage",
       text: "Respiratory visits spiked 29% since October. A Slack reminder on 6-minute virtual urgent care can divert 45+ Q1 ER claims.",
-      impact: "76m credits saved",
+      impactCredit: 76000000,
+      impactSuffix: "saved",
       impactTone: "secondary",
       action: "Schedule push",
       primary: false,

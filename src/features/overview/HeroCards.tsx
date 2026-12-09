@@ -1,4 +1,5 @@
 import { Metric } from "@/components/common/Metric"
+import { Credit } from "@/components/common/CreditMark"
 import { Badge } from "@/components/ui/badge"
 import { LensCard } from "@/features/overview/LensCard"
 import { adoptionHero, creditHero } from "@/data/overview"
@@ -6,10 +7,11 @@ import { cn } from "@/lib/utils"
 
 type HeroCardProps = {
   label: string
-  value: string
+  value: string | number
+  creditValue?: boolean
   detail?: string
   badge?: string
-  metrics: { label: string; value: string; tone?: "primary" }[]
+  metrics: { label: string; value: string | number; tone?: "primary"; credit?: boolean }[]
   groups: ("hr" | "finance" | "leadership")[]
   metricsClass: string
 }
@@ -17,6 +19,7 @@ type HeroCardProps = {
 function HeroCard({
   label,
   value,
+  creditValue = false,
   detail,
   badge,
   metrics,
@@ -32,7 +35,7 @@ function HeroCard({
           </span>
           <div className="flex items-center gap-gutter-sm">
             <span className="font-headline text-display-lg text-light-on-surface tabular-nums">
-              {value}
+              {creditValue && typeof value === "number" ? <Credit value={value} /> : value}
             </span>
             {detail ? (
               <span className="font-mono text-mono-md text-light-on-surface-variant tabular-nums">
@@ -75,6 +78,7 @@ export function HeroCards() {
       />
       <HeroCard
         {...creditHero}
+        creditValue
         groups={["finance", "leadership"]}
         metricsClass="grid-cols-2 xl:grid-cols-4"
       />

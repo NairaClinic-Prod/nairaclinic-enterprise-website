@@ -1,13 +1,15 @@
 import { textToneClass, type TextTone } from "@/lib/tones"
 import { cn } from "@/lib/utils"
+import { Credit } from "@/components/common/CreditMark"
 
 type MetricProps = {
   label: string
-  value: string
+  value: string | number
   tone?: TextTone
+  credit?: boolean
 }
 
-export function Metric({ label, value, tone = "default" }: MetricProps) {
+export function Metric({ label, value, tone = "default", credit = false }: MetricProps) {
   return (
     <div className="flex flex-col gap-1">
       <span className="font-body text-body-sm text-light-on-surface-variant">
@@ -19,7 +21,7 @@ export function Metric({ label, value, tone = "default" }: MetricProps) {
           textToneClass[tone]
         )}
       >
-        {value}
+        {credit && typeof value === "number" ? <Credit value={value} /> : value}
       </span>
     </div>
   )

@@ -39,8 +39,3 @@ export function creditCostForServiceKobo(
 export const formatNgn = (kobo: number): string =>
   `₦${Math.round(kobo / 100).toLocaleString("en-NG")}`;
 
-// dashboard display: whole credits, never currency
-export const formatCredits = (creditKobo: number): string => {
-  const whole = Math.round(creditKobo / 100);
-  return `${whole.toLocaleString("en-NG")} credit${whole === 1 ? "" : "s"}`;
-};

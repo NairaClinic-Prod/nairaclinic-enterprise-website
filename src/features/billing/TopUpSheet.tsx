@@ -16,10 +16,10 @@ import { enterpriseCreditRules } from "@/lib/enterprise-api"
 import {
   DEFAULT_ENTERPRISE_CREDIT_RULES,
   creditForTopupKobo,
-  formatCredits,
   formatNgn,
   type EnterpriseCreditRules,
 } from "@/lib/enterprise-credit"
+import { Credit } from "@/components/common/CreditMark"
 import { useBillingStore } from "@/stores/billing-store"
 import { cn } from "@/lib/utils"
 
@@ -85,9 +85,9 @@ export function TopUpSheet() {
             {preview.creditKobo > 0 ? (
               <p className="font-body text-body-sm text-light-on-surface" aria-live="polite">
                 You transfer <span className="font-semibold tabular-nums">{formatNgn(preview.netKobo)}</span>
-                {" "}→ you get <span className="font-semibold tabular-nums text-light-primary">{formatCredits(preview.creditKobo)}</span>
+                {" "}→ you get <span className="font-semibold tabular-nums text-light-primary"><Credit value={Math.round(preview.creditKobo / 100)} /></span>
                 {preview.bonusKobo > 0 ? (
-                  <span className="text-light-on-surface-variant"> (includes {formatCredits(preview.bonusKobo)} bonus)</span>
+                  <span className="text-light-on-surface-variant"> (includes <Credit value={Math.round(preview.bonusKobo / 100)} /> bonus)</span>
                 ) : null}
               </p>
             ) : null}

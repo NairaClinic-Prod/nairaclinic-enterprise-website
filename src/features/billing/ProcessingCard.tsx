@@ -1,4 +1,5 @@
 import { Icon } from "@/components/common/Icon"
+import { Credit } from "@/components/common/CreditMark"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { processing } from "@/data/billing"
@@ -39,7 +40,13 @@ export function ProcessingCard() {
               <span className="font-label text-label-md text-light-on-surface">
                 {setting.label}
               </span>
-              <Badge>{setting.value}</Badge>
+              <Badge>
+                {"credit" in setting && setting.credit && typeof setting.value === "number" ? (
+                  <><Credit value={setting.value} />{setting.suffix ?? ""}</>
+                ) : (
+                  setting.value
+                )}
+              </Badge>
             </div>
             <p className="font-body text-body-sm text-light-on-surface-variant">
               {setting.text}

@@ -1,5 +1,6 @@
 "use client"
 
+import { Credit } from "@/components/common/CreditMark"
 import { FilterChips } from "@/components/common/FilterChips"
 import { SectionHeading } from "@/components/common/SectionHeading"
 import { Badge } from "@/components/ui/badge"
@@ -66,10 +67,10 @@ export function InvoicesTable() {
                   {invoice.seats}
                 </TableCell>
                 <TableCell className="text-right font-mono text-mono-md text-light-on-surface-variant tabular-nums">
-                  {invoice.pmpm}
+                  <Credit value={invoice.pmpm} />
                 </TableCell>
                 <TableCell className="text-right font-mono text-mono-md text-light-on-surface tabular-nums">
-                  {invoice.amount}
+                  <Credit value={invoice.amount} />
                 </TableCell>
                 <TableCell className="text-right">
                   <Badge variant={invoice.status === "Paid" ? "success" : "warning"}>

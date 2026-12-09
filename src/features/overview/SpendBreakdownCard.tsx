@@ -1,3 +1,4 @@
+import { Credit } from "@/components/common/CreditMark"
 import { ProgressBar } from "@/components/common/ProgressBar"
 import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { LensCard } from "@/features/overview/LensCard"
@@ -19,7 +20,7 @@ export function SpendBreakdownCard() {
                 {item.label}
               </span>
               <span className="font-mono text-mono-sm text-light-on-surface tabular-nums">
-                {item.figure}
+                {item.share}% · <Credit value={item.amount} />
               </span>
             </div>
             <ProgressBar value={item.width} tone={item.bar} />

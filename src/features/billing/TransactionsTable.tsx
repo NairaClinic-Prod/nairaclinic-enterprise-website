@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
+import { Credit } from "@/components/common/CreditMark"
 import { FilterChips } from "@/components/common/FilterChips"
 import { Icon } from "@/components/common/Icon"
 import { SearchField } from "@/components/common/SearchField"
@@ -122,7 +123,7 @@ export function TransactionsTable() {
                     transaction.credit ? "text-light-primary" : "text-light-on-surface"
                   )}
                 >
-                  {transaction.amount}
+                  <Credit value={transaction.amount} signed={transaction.credit} />
                 </TableCell>
                 <TableCell className="text-right">
                   <Badge variant={statusVariant[transaction.status]}>
