@@ -4,6 +4,7 @@ import { Icon } from "@/components/common/Icon"
 import { PageHeader } from "@/components/common/PageHeader"
 import { Button } from "@/components/ui/button"
 import { AddCardSheet } from "@/features/billing/AddCardSheet"
+import { TopUpSheet } from "@/features/billing/TopUpSheet"
 import { BalanceCard } from "@/features/billing/BalanceCard"
 import { ContractCard } from "@/features/billing/ContractCard"
 import { InvoicesTable } from "@/features/billing/InvoicesTable"
@@ -57,6 +58,7 @@ export function BillingView() {
 
       <InvoicesTable />
       <AddCardSheet />
+      <TopUpSheet />
     </>
   )
 }

@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { DateRangeChip } from "@/components/common/DateRangeChip"
 import { FilterChips } from "@/components/common/FilterChips"
 import { Icon } from "@/components/common/Icon"
@@ -18,7 +19,6 @@ import { useOverviewStore } from "@/stores/overview-store"
 export function OverviewView() {
   const lens = useOverviewStore((state) => state.lens)
   const setLens = useOverviewStore((state) => state.setLens)
-  const setDrawerOpen = useOverviewStore((state) => state.setDrawerOpen)
 
   return (
     <>
@@ -28,7 +28,7 @@ export function OverviewView() {
         actions={
           <>
             <DateRangeChip label={reportingPeriod} />
-            <Button variant="secondary" onClick={() => setDrawerOpen(true)}>
+            <Button variant="secondary" render={<Link href="/eligibility" />}>
               Manage eligibility
             </Button>
             <Button>

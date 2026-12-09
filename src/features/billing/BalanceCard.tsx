@@ -1,8 +1,10 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { balanceCard } from "@/data/billing"
+import { useBillingStore } from "@/stores/billing-store"
 
 export function BalanceCard() {
+  const setTopUpOpen = useBillingStore((state) => state.setTopUpOpen)
   return (
     <Card className="h-full justify-between gap-gutter-md">
       <div className="flex flex-col gap-gutter-md">
@@ -36,7 +38,7 @@ export function BalanceCard() {
         <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
           Updated just now
         </span>
-        <Button variant="tonal">Add credit</Button>
+        <Button variant="tonal" onClick={() => setTopUpOpen(true)}>Add credit</Button>
       </CardFooter>
     </Card>
   )

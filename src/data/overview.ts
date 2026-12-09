@@ -37,16 +37,16 @@ export const adoptionHero = {
 }
 
 export const spendByService = [
-  { label: "General consultation", amount: 14200 },
-  { label: "Specialist consultation", amount: 17850 },
-  { label: "Pharmacy", amount: 9430 },
-  { label: "Lab", amount: 4900 },
+  { label: "General consultation", amount: 14200000 },
+  { label: "Specialist consultation", amount: 17850000 },
+  { label: "Pharmacy", amount: 9430000 },
+  { label: "Lab", amount: 4900000 },
 ]
 
 const spendTotal = spendByService.reduce((sum, item) => sum + item.amount, 0)
 
 function formatMoney(amount: number) {
-  return `$${amount.toLocaleString("en-US")}`
+  return `₦${amount.toLocaleString("en-NG")}`
 }
 
 export const creditHero = {
