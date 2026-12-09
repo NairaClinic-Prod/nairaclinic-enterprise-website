@@ -450,6 +450,7 @@ export type EnterpriseInvite = {
   orgId: string;
   phone: string;
   department: string | null;
+  address: string | null;
   status: string;
   createdAt: string;
   expiresAt: string;
@@ -492,6 +493,7 @@ export type EnterpriseMember = {
   userId: string;
   name: string | null;
   department: string | null;
+  address: string | null;
   monthlyCapKobo: number | null;
   monthSpentKobo: number;
   email: string | null;
@@ -503,7 +505,7 @@ export type EnterpriseMember = {
   lastSpentAt: string | null;
 };
 
-export async function enterpriseInviteMember(input: { phone: string; department?: string | null }): Promise<{
+export async function enterpriseInviteMember(input: { phone: string; department?: string | null; address?: string | null }): Promise<{
   success: boolean;
   data: { invite: EnterpriseInvite; duplicate: boolean };
 }> {

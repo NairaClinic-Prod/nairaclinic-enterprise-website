@@ -139,7 +139,7 @@ export function useEnterpriseInvites() {
 export function useInviteMember() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (input: { phone: string; department?: string | null }) => {
+    mutationFn: async (input: { phone: string; department?: string | null; address?: string | null }) => {
       const { enterpriseInviteMember } = await import("@/lib/enterprise-api")
       return (await enterpriseInviteMember(input)).data
     },

@@ -29,6 +29,7 @@ export function AddEmployeeDialog({ open, onOpenChange }: { open: boolean; onOpe
   const [phone, setPhone] = useState("")
   const [stage, setStage] = useState<Stage>({ name: "phone" })
   const [department, setDepartment] = useState("")
+  const [address, setAddress] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const invite = useInviteMember()
@@ -39,6 +40,7 @@ export function AddEmployeeDialog({ open, onOpenChange }: { open: boolean; onOpe
     setPhone("")
     setStage({ name: "phone" })
     setDepartment("")
+    setAddress("")
     setBusy(false)
     setError(null)
   }
@@ -68,6 +70,7 @@ export function AddEmployeeDialog({ open, onOpenChange }: { open: boolean; onOpe
         return
       }
       setDepartment("")
+      setAddress("")
       setStage({ name: "found", preview, phone: phone.trim() })
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not look up that number.")
@@ -81,7 +84,11 @@ export function AddEmployeeDialog({ open, onOpenChange }: { open: boolean; onOpe
     setError(null)
     setBusy(true)
     try {
-      const res = await invite.mutateAsync({ phone: stage.phone, department: department.trim() || null })
+      const res = await invite.mutateAsync({
+        phone: stage.phone,
+        department: department.trim() || null,
+        address: address.trim() || null,
+      })
       setStage({
         name: "sent",
         displayName: stage.preview.name ?? stage.preview.email ?? stage.preview.phone ?? "Member",
@@ -193,6 +200,16 @@ export function AddEmployeeDialog({ open, onOpenChange }: { open: boolean; onOpe
                       className="pl-4"
                     />
                   )}
+                  <label htmlFor="add-employee-address" className="font-label text-label-md text-light-on-surface">
+                    Home address <span className="text-light-on-surface-variant">(optional)</span>
+                  </label>
+                  <Input
+                    id="add-employee-address"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value.slice(0, 500))}
+                    placeholder="e.g. 12 Allen Avenue, Ikeja"
+                    className="pl-4"
+                  />
                   <div className="flex items-center gap-gutter-sm">
                     <Button onClick={() => void send()} disabled={busy || invite.isPending}>
                       {busy || invite.isPending ? "Sending…" : "Send invite"}

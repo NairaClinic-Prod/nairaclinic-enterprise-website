@@ -20,6 +20,7 @@ import {
   useDepartments,
   useEnterpriseInvites,
   useEnterpriseMembers,
+  useRemoveMember,
   useUpdateInviteDepartment,
   useUpdateMemberDepartment,
 } from "@/hooks/use-enterprise-queries"
@@ -168,6 +169,32 @@ function InviteDepartment({ invite }: { invite: EnterpriseInvite }) {
   )
 }
 
+// two-tap remove: the first tap arms the confirm, the second removes the
+// employee from the org (their past spend stays on record)
+function RemoveMemberButton({ userId, name }: { userId: string; name: string }) {
+  const remove = useRemoveMember()
+  const [arming, setArming] = useState(false)
+  return (
+    <Button
+      variant="ghost"
+      disabled={remove.isPending}
+      onClick={() => {
+        if (!arming) {
+          setArming(true)
+          return
+        }
+        setArming(false)
+        remove.mutate(userId)
+      }}
+      onBlur={() => setArming(false)}
+      aria-label={arming ? `Confirm removing ${name}` : `Remove ${name}`}
+      className={arming ? "text-light-error hover:text-light-error" : undefined}
+    >
+      {remove.isPending ? "Removing…" : arming ? "Confirm remove?" : "Remove"}
+    </Button>
+  )
+}
+
 export function useUsageRows() {
   const membersQuery = useEnterpriseMembers()
   const invitesQuery = useEnterpriseInvites()
@@ -220,8 +247,8 @@ export function EligibilityTable() {
       if (!term) return true
       const text =
         row.kind === "member"
-          ? `${row.member.name ?? ""} ${row.member.email ?? ""} ${row.member.phone ?? ""} ${row.member.department ?? ""}`
-          : `${row.invite.phone ?? ""} ${row.invite.department ?? ""}`
+          ? `${row.member.name ?? ""} ${row.member.email ?? ""} ${row.member.phone ?? ""} ${row.member.department ?? ""} ${row.member.address ?? ""}`
+          : `${row.invite.phone ?? ""} ${row.invite.department ?? ""} ${row.invite.address ?? ""}`
       return text.toLowerCase().includes(term)
     })
   }, [rows, seatFilter, query])
@@ -312,7 +339,9 @@ export function EligibilityTable() {
                         <InviteDepartment invite={row.invite} />
                       )}
                     </TableCell>
-                    <TableCell className="font-body text-body-md text-light-on-surface-variant">—</TableCell>
+                    <TableCell className="max-w-48 truncate font-body text-body-md text-light-on-surface-variant">
+                      {(row.kind === "member" ? row.member.address : row.invite.address) ?? "—"}
+                    </TableCell>
                     <TableCell className="text-right font-mono text-mono-md tabular-nums text-light-on-surface">
                       {row.kind === "member" ? row.member.charges.toLocaleString("en-NG") : "0"}
                     </TableCell>
@@ -335,7 +364,9 @@ export function EligibilityTable() {
                         >
                           Cancel
                         </Button>
-                      ) : null}
+                      ) : (
+                        <RemoveMemberButton userId={row.member.userId} name={row.member.name ?? row.member.email ?? "this employee"} />
+                      )}
                     </TableCell>
                   </TableRow>
                 )
