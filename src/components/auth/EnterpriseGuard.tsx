@@ -4,6 +4,7 @@ import { useRouter, usePathname } from "next/navigation"
 import { useEffect, useState, type ReactNode } from "react"
 import { BrandLoader } from "@/components/BrandLoader"
 import { SubscriptionLockScreen } from "@/components/auth/SubscriptionLockScreen"
+import { Sidebar } from "@/components/layout/Sidebar"
 import { enterpriseMe, getEnterpriseSession, type EnterpriseSubscription } from "@/lib/enterprise-api"
 
 type Gate =
@@ -13,7 +14,8 @@ type Gate =
 
 // every dashboard page renders only with a live enterprise session;
 // otherwise the user is sent to /login and brought back afterwards.
-// an unpaid subscription locks the whole dashboard behind a pay screen.
+// an unpaid subscription keeps the sidebar but locks the content area
+// behind the pay panel.
 export function EnterpriseGuard({ children }: { children: ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -30,7 +32,7 @@ export function EnterpriseGuard({ children }: { children: ReactNode }) {
     // the token may have been revoked server-side (reset, disabled org);
     // a quiet check keeps a dead session from ever rendering the dashboard.
     // first-timers with a temporary password are sent to replace it instead.
-    // an unpaid subscription locks everything behind the pay screen.
+    // an unpaid subscription locks the content behind the pay panel.
     enterpriseMe(session.token).then(
       (res) => {
         if (!alive || !res?.success) {
@@ -56,22 +58,35 @@ export function EnterpriseGuard({ children }: { children: ReactNode }) {
     }
   }, [router, pathname, round])
 
-  if (gate.state === "locked") {
+  if (gate.state !== "ready") {
+    const locked = gate.state === "locked"
     return (
-      <SubscriptionLockScreen
-        subscription={gate.subscription}
-        orgName={gate.orgName}
-        onPaid={() => {
-          setGate({ state: "checking" })
-          setRound((n) => n + 1)
-        }}
-      />
+      <div className="flex min-h-screen flex-col lg:h-screen lg:flex-row lg:overflow-hidden">
+        <Sidebar />
+        <main className="grid min-w-0 flex-1 place-items-center p-gutter-lg lg:h-screen lg:min-h-0 lg:overflow-y-auto lg:p-page-margin">
+          {locked ? (
+            <SubscriptionLockScreen
+              subscription={gate.subscription}
+              orgName={gate.orgName}
+              onPaid={() => {
+                setGate({ state: "checking" })
+                setRound((n) => n + 1)
+              }}
+            />
+          ) : (
+            <BrandLoader label="Checking sign-in" />
+          )}
+        </main>
+      </div>
     )
   }
 
-  if (gate.state !== "ready") {
-    return <BrandLoader label="Checking sign-in" />
-  }
-
-  return <>{children}</>
+  return (
+    <div className="flex min-h-screen flex-col lg:h-screen lg:flex-row lg:overflow-hidden">
+      <Sidebar />
+      <main className="min-w-0 flex-1 p-gutter-lg lg:h-screen lg:min-h-0 lg:overflow-y-auto lg:p-page-margin">
+        <div className="mx-auto flex max-w-7xl flex-col gap-gutter-lg">{children}</div>
+      </main>
+    </div>
+  )
 }

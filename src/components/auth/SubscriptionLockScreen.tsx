@@ -59,7 +59,7 @@ export function SubscriptionLockScreen({
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-10">
+    <div className="flex w-full items-center justify-center px-4 py-10">
       <Card className="w-full max-w-md items-center gap-gutter-md p-8 text-center">
         <span className="relative size-14 shrink-0 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5" aria-hidden="true">
           <Image src="/icon.png" alt="" fill sizes="100px" className="object-contain p-[16%]" priority />
@@ -118,6 +118,6 @@ export function SubscriptionLockScreen({
           {starting ? null : " A card you pay with is saved for next time."}
         </p>
       </Card>
-    </main>
+    </div>
   )
 }
