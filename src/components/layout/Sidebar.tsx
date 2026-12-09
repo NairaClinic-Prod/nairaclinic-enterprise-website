@@ -5,18 +5,20 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Icon } from "@/components/common/Icon"
 import { Badge } from "@/components/ui/badge"
-import { brand, navItems, planStatus, type NavItem } from "@/data/navigation"
+import { brand, navItems, type NavItem } from "@/data/navigation"
+import { ThemeToggle } from "@/components/common/ThemeToggle"
+import { useEnterpriseContract, useEnterpriseInvites } from "@/hooks/use-enterprise-queries"
 import { cn } from "@/lib/utils"
 import { useShellStore } from "@/stores/shell-store"
 
-function NavLink({ item, active }: { item: NavItem; active: boolean }) {
+function NavLink({ item, active, badge }: { item: NavItem; active: boolean; badge?: string }) {
   return (
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium transition-colors",
-        item.badge && "justify-between",
+        badge && "justify-between",
         active
           ? "bg-primary text-primary-foreground shadow-[0_0_0_2px_rgb(111_214_166/0.25)]"
           : "text-sidebar-foreground hover:bg-muted hover:text-foreground"
@@ -26,8 +28,37 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
         <Icon name={item.icon} filled={active} className="text-[18px]" />
         <span className="truncate">{item.label}</span>
       </span>
-      {item.badge ? <Badge variant="count">{item.badge}</Badge> : null}
+      {badge ? <Badge variant="count">{badge}</Badge> : null}
     </Link>
+  )
+}
+
+function PlanCard() {
+  const { data, isLoading } = useEnterpriseContract()
+  const status = data?.contract.status
+  const renews = data ? new Date(data.contract.renewsAt).toLocaleDateString("en-NG", { month: "short", day: "numeric", year: "numeric" }) : null
+  const covered = data?.usage.covered ?? 0
+  const pending = data?.usage.pending ?? 0
+
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm font-semibold text-foreground">
+          Enterprise
+        </span>
+        <Badge variant={status === "active" ? "success" : status === "locked" ? "error" : "neutral"}>
+          {isLoading ? "…" : status === "active" ? "Active" : status === "locked" ? "Payment overdue" : "Suspended"}
+        </Badge>
+      </div>
+      <p className="text-[13px] text-muted-foreground">
+        {isLoading
+          ? "…"
+          : `${covered.toLocaleString("en-NG")} covered seat${covered === 1 ? "" : "s"}${pending > 0 ? ` · ${pending} invite${pending === 1 ? "" : "s"} pending` : ""}`}
+      </p>
+      <p className="font-mono text-xs tabular-nums text-muted-foreground">
+        {isLoading ? "…" : renews ? `Renews ${renews}` : "—"}
+      </p>
+    </div>
   )
 }
 
@@ -35,6 +66,10 @@ export function Sidebar() {
   const pathname = usePathname()
   const navOpen = useShellStore((state) => state.navOpen)
   const toggleNav = useShellStore((state) => state.toggleNav)
+  const { data: invites } = useEnterpriseInvites()
+  const pendingInvites = (invites ?? []).length
+  const badgeFor = (href: string) =>
+    href === "/eligibility" && pendingInvites > 0 ? String(pendingInvites) : undefined
 
   return (
     <aside className="flex w-full shrink-0 flex-col justify-between overflow-y-auto border-b border-border bg-sidebar text-sidebar-foreground lg:h-screen lg:w-60 lg:overflow-visible lg:border-b-0 lg:border-r">
@@ -53,15 +88,18 @@ export function Sidebar() {
               </span>
             </span>
           </Link>
-          <button
-            type="button"
-            aria-label="Toggle navigation"
-            aria-expanded={navOpen}
-            onClick={toggleNav}
-            className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden"
-          >
-            <Icon name="menu" className="text-[20px]" />
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+            <ThemeToggle />
+            <button
+              type="button"
+              aria-label="Toggle navigation"
+              aria-expanded={navOpen}
+              onClick={toggleNav}
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden"
+            >
+              <Icon name="menu" className="text-[20px]" />
+            </button>
+          </div>
         </div>
 
         <nav
@@ -69,28 +107,13 @@ export function Sidebar() {
           className={cn("min-h-0 flex-col gap-1 px-3 py-4", navOpen ? "flex" : "hidden lg:flex")}
         >
           {navItems.map((item) => (
-            <NavLink key={item.label} item={item} active={pathname === item.href} />
+            <NavLink key={item.label} item={item} active={pathname === item.href} badge={badgeFor(item.href)} />
           ))}
         </nav>
       </div>
 
       <div className="hidden border-t border-border p-4 lg:block">
-        <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-sm font-semibold text-foreground">
-              {planStatus.tier}
-            </span>
-            <Badge role="status">
-              {planStatus.status}
-            </Badge>
-          </div>
-          <p className="text-[13px] text-muted-foreground">
-            {planStatus.sync}
-          </p>
-          <p className="font-mono text-xs tabular-nums text-muted-foreground">
-            {planStatus.renewal}
-          </p>
-        </div>
+        <PlanCard />
       </div>
     </aside>
   )

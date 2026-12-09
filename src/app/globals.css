@@ -10,55 +10,57 @@
     format("woff2-variations");
 }
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  /* same dark-only scheme as the admin backoffice: mint on near-black */
-  --color-accent: #fbbf24;
-  --color-success: #4ade80;
-  --color-warning: #fbbf24;
+  /* light by default; the .dark block below restores the mint-on-near-black scheme */
+  --color-accent: #b45309;
+  --color-success: #15803d;
+  --color-warning: #b45309;
 
-  --color-light-primary: #6fd6a6;
-  --color-light-on-primary: #0b1f17;
-  --color-light-primary-container: #1d2b23;
-  --color-light-on-primary-container: #d9f2e5;
-  --color-light-secondary: #e6e7ea;
-  --color-light-on-secondary: #0e0f11;
-  --color-light-secondary-container: #1d1f23;
-  --color-light-on-secondary-container: #e6e7ea;
-  --color-light-tertiary: #2e90fa;
+  --color-light-primary: #0e9f6e;
+  --color-light-on-primary: #ffffff;
+  --color-light-primary-container: #d9f2e5;
+  --color-light-on-primary-container: #0b3b2a;
+  --color-light-secondary: #e7ece9;
+  --color-light-on-secondary: #10201a;
+  --color-light-secondary-container: #dde5e0;
+  --color-light-on-secondary-container: #10201a;
+  --color-light-tertiary: #2563eb;
   --color-light-on-tertiary: #ffffff;
-  --color-light-tertiary-container: #1b1c20;
-  --color-light-on-tertiary-container: #bfdbfe;
-  --color-light-error: #ef4444;
-  --color-light-on-error: #fff1f1;
-  --color-light-error-container: #2b1d1d;
-  --color-light-on-error-container: #fca5a5;
-  --color-light-background: #0e0f11;
-  --color-light-on-background: #f2f3f5;
-  --color-light-surface: #0e0f11;
-  --color-light-surface-dim: #26282c;
-  --color-light-surface-bright: #16171a;
-  --color-light-surface-container-lowest: #16171a;
-  --color-light-surface-container-low: #1a1b1f;
-  --color-light-surface-container: #1b1c20;
-  --color-light-surface-container-high: #1d1f23;
-  --color-light-surface-container-highest: #1f2125;
-  --color-light-on-surface: #f2f3f5;
-  --color-light-surface-variant: #26282c;
-  --color-light-on-surface-variant: #9a9ca3;
-  --color-light-outline: #2a2c31;
-  --color-light-outline-variant: #26282c;
-  --color-light-inverse-surface: #e6e7ea;
-  --color-light-inverse-on-surface: #0e0f11;
-  --color-light-inverse-primary: #0f5238;
+  --color-light-tertiary-container: #dbeafe;
+  --color-light-on-tertiary-container: #1e40af;
+  --color-light-error: #dc2626;
+  --color-light-on-error: #ffffff;
+  --color-light-error-container: #fee2e2;
+  --color-light-on-error-container: #991b1b;
+  --color-light-background: #f7f8f7;
+  --color-light-on-background: #141816;
+  --color-light-surface: #f7f8f7;
+  --color-light-surface-dim: #e3e6e4;
+  --color-light-surface-bright: #ffffff;
+  --color-light-surface-container-lowest: #ffffff;
+  --color-light-surface-container-low: #f1f3f2;
+  --color-light-surface-container: #ecefec;
+  --color-light-surface-container-high: #e5e8e6;
+  --color-light-surface-container-highest: #dee2df;
+  --color-light-on-surface: #141816;
+  --color-light-surface-variant: #e3e6e4;
+  --color-light-on-surface-variant: #5b6660;
+  --color-light-outline: #cfd5d1;
+  --color-light-outline-variant: #e3e6e4;
+  --color-light-inverse-surface: #1c211e;
+  --color-light-inverse-on-surface: #f2f3f5;
+  --color-light-inverse-primary: #6fd6a6;
 
-  --color-sidebar: #131416;
-  --color-sidebar-foreground: #d7d9dd;
-  --color-info: #60a5fa;
-  --color-chart-1: #6fd6a6;
-  --color-chart-2: #2e90fa;
-  --color-chart-3: #fbbf24;
-  --color-chart-4: #ef4444;
-  --color-chart-5: #a78bfa;
+  --color-sidebar: #fbfcfb;
+  --color-sidebar-foreground: #1c211e;
+  --color-info: #2563eb;
+  --color-chart-1: #0e9f6e;
+  --color-chart-2: #2563eb;
+  --color-chart-3: #d97706;
+  --color-chart-4: #dc2626;
+  --color-chart-5: #7c3aed;
 
   --radius-sm: 4px;
   --radius-default: 8px;
@@ -144,6 +146,58 @@
   --text-mono-sm--font-weight: 500;
 }
 
+/* dark mode: the original mint-on-near-black scheme, applied when
+   next-themes puts .dark on <html> */
+.dark {
+  --color-accent: #fbbf24;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+
+  --color-light-primary: #6fd6a6;
+  --color-light-on-primary: #0b1f17;
+  --color-light-primary-container: #1d2b23;
+  --color-light-on-primary-container: #d9f2e5;
+  --color-light-secondary: #e6e7ea;
+  --color-light-on-secondary: #0e0f11;
+  --color-light-secondary-container: #1d1f23;
+  --color-light-on-secondary-container: #e6e7ea;
+  --color-light-tertiary: #2e90fa;
+  --color-light-on-tertiary: #ffffff;
+  --color-light-tertiary-container: #1b1c20;
+  --color-light-on-tertiary-container: #bfdbfe;
+  --color-light-error: #ef4444;
+  --color-light-on-error: #fff1f1;
+  --color-light-error-container: #2b1d1d;
+  --color-light-on-error-container: #fca5a5;
+  --color-light-background: #0e0f11;
+  --color-light-on-background: #f2f3f5;
+  --color-light-surface: #0e0f11;
+  --color-light-surface-dim: #26282c;
+  --color-light-surface-bright: #16171a;
+  --color-light-surface-container-lowest: #16171a;
+  --color-light-surface-container-low: #1a1b1f;
+  --color-light-surface-container: #1b1c20;
+  --color-light-surface-container-high: #1d1f23;
+  --color-light-surface-container-highest: #1f2125;
+  --color-light-on-surface: #f2f3f5;
+  --color-light-surface-variant: #26282c;
+  --color-light-on-surface-variant: #9a9ca3;
+  --color-light-outline: #2a2c31;
+  --color-light-outline-variant: #26282c;
+  --color-light-inverse-surface: #e6e7ea;
+  --color-light-inverse-on-surface: #0e0f11;
+  --color-light-inverse-primary: #0f5238;
+
+  --color-sidebar: #131416;
+  --color-sidebar-foreground: #d7d9dd;
+  --color-info: #60a5fa;
+  --color-chart-1: #6fd6a6;
+  --color-chart-2: #2e90fa;
+  --color-chart-3: #fbbf24;
+  --color-chart-4: #ef4444;
+  --color-chart-5: #a78bfa;
+}
+
 @theme inline {
   --color-background: var(--color-light-surface);
   --color-foreground: var(--color-light-on-surface);
@@ -168,6 +222,9 @@
     @apply border-border;
   }
   html {
+    color-scheme: light;
+  }
+  html.dark {
     color-scheme: dark;
   }
   body {
@@ -176,12 +233,15 @@
 }
 
 /* NairaClinic loader: the logo fills with colour from the left, then drains back from the right.
-   Shared with the admin, patient, pharmacy and lab apps; this app is dark-only
-   so the mono layer always uses the bright filter. */
+   Shared with the admin, patient, pharmacy and lab apps; the mono layer
+   stays dark on light pages and bright under .dark. */
 .nc-loader-overlay {
   animation: nc-loader-in 220ms ease-out 140ms both;
 }
 .nc-loader-mono {
+  filter: grayscale(1) brightness(0.35);
+}
+.dark .nc-loader-mono {
   filter: grayscale(1) brightness(1.5);
 }
 .nc-loader-color {

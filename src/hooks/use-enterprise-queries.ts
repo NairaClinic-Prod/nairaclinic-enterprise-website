@@ -186,6 +186,18 @@ export function useEnterpriseAnalytics() {
   })
 }
 
+export function useEnterpriseContract() {
+  return useQuery({
+    queryKey: ["enterprise", "contract"],
+    queryFn: async () => {
+      const { enterpriseContract } = await import("@/lib/enterprise-api")
+      return (await enterpriseContract()).data
+    },
+    staleTime: 60_000,
+    retry: false,
+  })
+}
+
 export function useUpdateMemberDepartment() {
   const queryClient = useQueryClient()
   return useMutation({

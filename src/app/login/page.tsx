@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useRef, useState } from "react"
 import { ArrowLeft, ArrowRight, Building2, Check, Copy, Eye, EyeOff, KeyRound, Loader2, Lock, Mail, ShieldCheck, UsersRound } from "lucide-react"
 import { BrandLoader } from "@/components/BrandLoader"
+import { ThemeToggle } from "@/components/common/ThemeToggle"
 import {
   enterpriseLinkLogin,
   enterpriseLogin,
@@ -182,6 +183,9 @@ function LoginForm() {
       </section>
 
       <section className="relative flex items-center justify-center overflow-hidden px-4 py-10 sm:px-8">
+        <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
+          <ThemeToggle />
+        </div>
         <div className="pointer-events-none absolute -top-40 left-1/2 size-[420px] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl lg:hidden" aria-hidden="true" />
 
         <div className="relative w-full max-w-[400px]">

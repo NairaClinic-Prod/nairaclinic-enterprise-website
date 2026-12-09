@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { Suspense, useEffect, useState } from "react"
 import { ArrowRight, Eye, EyeOff, KeyRound, Loader2, ShieldCheck } from "lucide-react"
 import { BrandLoader } from "@/components/BrandLoader"
+import { ThemeToggle } from "@/components/common/ThemeToggle"
 import {
   clearEnterpriseSession,
   enterpriseUpdatePassword,
@@ -57,7 +58,10 @@ function ResetForm() {
   if (!hasSession) return <BrandLoader label="Checking sign-in" />
 
   return (
-    <main className="grid min-h-screen place-items-center bg-light-surface px-4 py-10">
+    <main className="relative grid min-h-screen place-items-center bg-light-surface px-4 py-10">
+      <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-[400px]">
         <div className="mb-8 flex flex-col items-center text-center">
           <span className="relative size-14 shrink-0 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5" aria-hidden="true">

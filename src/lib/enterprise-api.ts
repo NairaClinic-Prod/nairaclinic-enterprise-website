@@ -109,6 +109,14 @@ export async function enterpriseApiRequest<T>(
   return json as T;
 }
 
+export type EnterpriseSubscription = {
+  required: boolean;
+  paid: boolean;
+  amountKobo: number | null;
+  periodLabel: string;
+  renewsAt: string;
+};
+
 export type EnterpriseLoginStep = {
   mfa: "verify" | "setup" | "none";
   ticket?: string;
@@ -118,6 +126,7 @@ export type EnterpriseLoginStep = {
   mustResetPassword?: boolean;
   user?: EnterpriseSession["user"];
   org?: EnterpriseSession["org"];
+  subscription?: EnterpriseSubscription;
   backupCodes?: string[];
   backupCodesLeft?: number;
 };
@@ -139,7 +148,7 @@ export async function enterpriseMfaVerify(input: {
 
 export async function enterpriseMe(token?: string): Promise<{
   success: boolean;
-  data: { user: unknown; mustResetPassword: boolean };
+  data: { user: unknown; mustResetPassword: boolean; subscription?: EnterpriseSubscription };
 }> {
   return enterpriseApiRequest("/enterprise/auth/me", { token });
 }
@@ -153,7 +162,7 @@ export async function enterpriseLinkLogin(input: { ticket: string }): Promise<{
 
 export async function enterpriseUpdatePassword(input: { password: string; currentPassword?: string }): Promise<{
   success: boolean;
-  data: { token: string; expiresAt: string; mustResetPassword: boolean };
+  data: { token: string; expiresAt: string; mustResetPassword: boolean; subscription?: EnterpriseSubscription };
 }> {
   return enterpriseApiRequest("/enterprise/auth/password", { method: "POST", body: input });
 }
@@ -286,6 +295,57 @@ export type EnterpriseAnalytics = {
 
 export async function enterpriseAnalytics(): Promise<{ success: boolean; data: EnterpriseAnalytics }> {
   return enterpriseApiRequest("/enterprise/analytics");
+}
+
+export type EnterpriseInvoice = {
+  id: string;
+  periodStart: string;
+  periodEnd: string;
+  periodLabel: string;
+  seats: number;
+  pmpmKobo: number | null;
+  amountKobo: number | null;
+  topupKobo: number;
+  status: "paid" | "scheduled";
+};
+
+export type EnterpriseContract = {
+  subscription?: EnterpriseSubscription;
+  org: {
+    id: string;
+    name: string;
+    code: string;
+    email: string;
+    isActive: boolean;
+    seats: number;
+    capKobo: number | null;
+    subscriptionKobo: number | null;
+    cycleMonths: number;
+    createdAt: string;
+  };
+  contract: {
+    id: string;
+    title: string;
+    renewsAt: string;
+    status: "active" | "suspended" | "locked";
+    seats: number;
+    pmpmKobo: number | null;
+    capKobo: number | null;
+    quarterSpendKobo: number;
+    careLines: string[];
+    pendingSeats: number;
+    billingEmail: string;
+  };
+  usage: { covered: number; staff: number; pending: number };
+  payment: {
+    method: { brand: string | null; last4: string; email: string | null } | null;
+    terms: string;
+  };
+  invoices: EnterpriseInvoice[];
+};
+
+export async function enterpriseContract(): Promise<{ success: boolean; data: EnterpriseContract }> {
+  return enterpriseApiRequest("/enterprise/contract");
 }
 
 export async function enterpriseUpdateMember(
