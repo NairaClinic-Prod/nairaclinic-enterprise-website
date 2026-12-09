@@ -1,10 +1,11 @@
+import type { ReactNode } from "react"
 import { textToneClass, type TextTone } from "@/lib/tones"
 import { cn } from "@/lib/utils"
 import { Credit } from "@/components/common/CreditMark"
 
 type MetricProps = {
   label: string
-  value: string | number
+  value: ReactNode
   tone?: TextTone
   credit?: boolean
 }

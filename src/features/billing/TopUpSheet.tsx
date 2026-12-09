@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Icon } from "@/components/common/Icon"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -11,8 +11,7 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet"
-import { enterpriseWallet } from "@/data/billing"
-import { enterpriseCreditRules } from "@/lib/enterprise-api"
+import { enterpriseTopupInitialize } from "@/lib/enterprise-api"
 import {
   DEFAULT_ENTERPRISE_CREDIT_RULES,
   creditForTopupKobo,
@@ -21,36 +20,35 @@ import {
 } from "@/lib/enterprise-credit"
 import { Credit } from "@/components/common/CreditMark"
 import { useBillingStore } from "@/stores/billing-store"
-import { cn } from "@/lib/utils"
 
-export function TopUpSheet() {
+export function TopUpSheet({ rules }: { rules?: EnterpriseCreditRules | null }) {
   const open = useBillingStore((state) => state.topUpOpen)
   const setOpen = useBillingStore((state) => state.setTopUpOpen)
-  const [copied, setCopied] = useState(false)
-  const [amountNgn, setAmountNgn] = useState("1000000")
-  const [rules, setRules] = useState<EnterpriseCreditRules>(DEFAULT_ENTERPRISE_CREDIT_RULES)
+  const [amount, setAmount] = useState("1000000")
+  const [starting, setStarting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!open) return
-    enterpriseCreditRules()
-      .then((res) => {
-        if (res?.data?.rules) setRules(res.data.rules)
-      })
-      .catch(() => undefined)
-  }, [open ])
+  const effective = rules ?? DEFAULT_ENTERPRISE_CREDIT_RULES
+  const amountKobo = Math.max(0, Math.round((Number(amount) || 0) * 100))
+  const preview = creditForTopupKobo(amountKobo, effective)
 
-  const copy = async () => {
+  const pay = async () => {
+    if (!(amountKobo > 0)) {
+      setError("Enter an amount greater than zero.")
+      return
+    }
+    setStarting(true)
+    setError(null)
     try {
-      await navigator.clipboard.writeText(enterpriseWallet.accountNumber)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopied(false)
+      const callbackUrl = `${window.location.origin}/billing/topup/callback`
+      const res = await enterpriseTopupInitialize({ amountKobo, callbackUrl })
+      if (!res?.success || !res.data?.authorizationUrl) throw new Error("Could not start the Paystack checkout.")
+      window.location.href = res.data.authorizationUrl
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not start the Paystack checkout.")
+      setStarting(false)
     }
   }
-
-  const amountKobo = Math.max(0, Math.round((Number(amountNgn) || 0) * 100))
-  const preview = creditForTopupKobo(amountKobo, rules)
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -60,7 +58,7 @@ export function TopUpSheet() {
             <div>
               <SheetTitle>Add credit</SheetTitle>
               <SheetDescription>
-                Transfer to your enterprise wallet — credit lands automatically, with bonus.
+                Pay with card, transfer or USSD through Paystack — your credit lands automatically.
               </SheetDescription>
             </div>
             <SheetClose render={<Button variant="icon" aria-label="Close panel" />}>
@@ -70,73 +68,45 @@ export function TopUpSheet() {
 
           <div className="flex flex-col gap-gutter-sm">
             <label htmlFor="topup-amount" className="font-label text-label-md text-light-on-surface">
-              How much will you transfer? (₦)
+              How much will you pay? (₦)
             </label>
             <Input
               id="topup-amount"
               type="number"
               inputMode="numeric"
               min={0}
-              value={amountNgn}
-              onChange={(e) => setAmountNgn(e.target.value)}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
               className="pl-4 font-mono tabular-nums"
               placeholder="1000000"
             />
             {preview.creditKobo > 0 ? (
-              <p className="font-body text-body-sm text-light-on-surface" aria-live="polite">
-                You transfer <span className="font-semibold tabular-nums">{formatNgn(preview.netKobo)}</span>
+              <p aria-live="polite" className="rounded-md bg-light-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface">
+                You pay <span className="font-semibold tabular-nums">{formatNgn(preview.netKobo)}</span>
                 {" "}→ you get <span className="font-semibold tabular-nums text-light-primary"><Credit value={Math.round(preview.creditKobo / 100)} /></span>
                 {preview.bonusKobo > 0 ? (
                   <span className="text-light-on-surface-variant"> (includes <Credit value={Math.round(preview.bonusKobo / 100)} /> bonus)</span>
                 ) : null}
               </p>
             ) : null}
+            {error ? (
+              <p role="alert" className="font-body text-body-sm text-light-error">
+                {error}
+              </p>
+            ) : null}
           </div>
 
-          <div className="flex flex-col gap-gutter-sm rounded-md bg-light-surface-container-low p-gutter-md">
-            <span className="font-label text-label-md text-light-on-surface-variant">
-              Transfer to this account
-            </span>
-            <button
-              type="button"
-              onClick={() => void copy()}
-              title="Tap to copy account number"
-              className="flex w-full items-center gap-3 rounded-md text-left transition-colors hover:bg-muted/40"
-            >
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-light-primary">
-                <Icon name="account_balance" className="text-[20px]" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5 font-mono text-mono-md font-semibold text-light-on-surface tabular-nums">
-                  {enterpriseWallet.accountNumber}
-                  <Icon name="content_copy" className="text-[16px] text-light-on-surface-variant" />
-                </span>
-                <span className="block truncate font-body text-body-sm text-light-on-surface-variant">
-                  {enterpriseWallet.bankName} · {enterpriseWallet.accountName}
-                </span>
-              </span>
-              <span
-                aria-hidden
-                className={cn(
-                  "flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 font-label text-label-md transition-colors",
-                  copied ? "border-light-primary bg-light-primary text-light-on-primary" : "border-border bg-card",
-                )}
-              >
-                <Icon name={copied ? "check" : "content_copy"} className="text-[16px]" />
-                {copied ? "Copied!" : "Copy"}
-              </span>
-            </button>
-          </div>
-
-          <ol className="flex list-decimal flex-col gap-1.5 pl-5 font-body text-body-sm text-light-on-surface-variant">
-            <li>Transfer any amount from your corporate account.</li>
-            <li>Credit lands in minutes, with the bonus above, and applies to every bill automatically.</li>
-            <li>Auto top-up still guards you when credit runs low.</li>
-          </ol>
+          <ul className="flex list-decimal flex-col gap-1.5 pl-5 font-body text-body-sm text-light-on-surface-variant">
+            <li>Paystack accepts cards, bank transfers and USSD.</li>
+            <li>Credit lands the moment Paystack confirms — no waiting on anyone.</li>
+          </ul>
         </div>
 
-        <div className="flex items-center justify-end gap-gutter-sm border-t border-border pt-gutter-md">
-          <SheetClose render={<Button variant="secondary" />}>Done</SheetClose>
+        <div className="flex items-center justify-between gap-gutter-sm border-t border-border pt-gutter-md">
+          <SheetClose render={<Button variant="secondary" />}>Cancel</SheetClose>
+          <Button onClick={() => void pay()} disabled={starting || !(amountKobo > 0)}>
+            {starting ? "Opening Paystack…" : "Pay with Paystack"}
+          </Button>
         </div>
       </SheetContent>
     </Sheet>

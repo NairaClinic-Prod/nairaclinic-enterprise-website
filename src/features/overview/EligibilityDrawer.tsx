@@ -9,12 +9,16 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet"
-import { pendingBatches } from "@/data/overview"
+import { useEnterpriseRoster } from "@/hooks/use-enterprise-queries"
 import { useOverviewStore } from "@/stores/overview-store"
 
 export function EligibilityDrawer() {
   const open = useOverviewStore((state) => state.drawerOpen)
   const setOpen = useOverviewStore((state) => state.setDrawerOpen)
+  const { data: roster } = useEnterpriseRoster()
+  const pending = (roster ?? []).filter(
+    (m) => m.membershipActive && m.accountActive && (!m.twoFactorEnabled || m.locked),
+  )
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -22,9 +26,9 @@ export function EligibilityDrawer() {
         <div className="flex flex-col gap-gutter-md">
           <div className="flex items-center justify-between gap-gutter-sm border-b border-border pb-gutter-sm">
             <div>
-              <SheetTitle>Pending eligibility queue</SheetTitle>
+              <SheetTitle>Seats needing attention</SheetTitle>
               <SheetDescription>
-                48 employees scheduled for Jan 1, 2027 activation
+                {pending.length ? `${pending.length} staff member${pending.length === 1 ? "" : "s"} need${pending.length === 1 ? "s" : ""} a nudge` : "Everyone is set up"}
               </SheetDescription>
             </div>
             <SheetClose render={<Button variant="icon" aria-label="Close panel" />}>
@@ -33,30 +37,35 @@ export function EligibilityDrawer() {
           </div>
 
           <div className="flex flex-col gap-gutter-sm">
-            {pendingBatches.map((batch) => (
-              <div
-                key={batch.department}
-                className="flex items-center justify-between rounded-md bg-light-surface-container-low p-gutter-md"
-              >
-                <div>
-                  <p className="font-title text-title-md text-light-on-surface">
-                    {batch.department}
-                  </p>
-                  <p className="font-body text-body-sm text-light-on-surface-variant">
-                    {batch.plan}
-                  </p>
+            {pending.length ? (
+              pending.map((m) => (
+                <div
+                  key={m.userId}
+                  className="flex items-center justify-between rounded-md bg-light-surface-container-low p-gutter-md"
+                >
+                  <div>
+                    <p className="font-title text-title-md text-light-on-surface">
+                      {m.name ?? m.email ?? "Staff member"}
+                    </p>
+                    <p className="font-body text-body-sm text-light-on-surface-variant">
+                      {m.email ?? m.phone ?? ""}
+                    </p>
+                  </div>
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                    {m.locked ? "Locked" : "2FA pending"}
+                  </span>
                 </div>
-                <span className="font-mono text-mono-md text-light-secondary tabular-nums">
-                  {batch.seats}
-                </span>
-              </div>
-            ))}
+              ))
+            ) : (
+              <p className="py-6 text-center font-body text-body-sm text-light-on-surface-variant">
+                No seats need attention right now.
+              </p>
+            )}
           </div>
         </div>
 
         <div className="flex items-center justify-end gap-gutter-sm border-t border-border pt-gutter-md">
-          <SheetClose render={<Button variant="secondary" />}>Cancel</SheetClose>
-          <Button onClick={() => setOpen(false)}>Approve Jan 1 batch</Button>
+          <SheetClose render={<Button variant="secondary" />}>Done</SheetClose>
         </div>
       </SheetContent>
     </Sheet>

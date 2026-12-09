@@ -14,9 +14,18 @@ import { ProcessingCard } from "@/features/billing/ProcessingCard"
 import { TransactionsTable } from "@/features/billing/TransactionsTable"
 import { billingHeader } from "@/data/billing"
 import { usePaymentsStore } from "@/stores/payments-store"
+import { enterpriseCreditRules } from "@/lib/enterprise-api"
+import type { EnterpriseCreditRules } from "@/lib/enterprise-credit"
+import { useQuery } from "@tanstack/react-query"
 
 export function BillingView() {
   const setAddSheetOpen = usePaymentsStore((state) => state.setAddSheetOpen)
+  const { data: liveRules } = useQuery({
+    queryKey: ["enterprise", "credit-rules"],
+    queryFn: async () => (await enterpriseCreditRules()).data.rules as EnterpriseCreditRules,
+    staleTime: 5 * 60_000,
+    retry: false,
+  })
 
   return (
     <>
@@ -58,7 +67,7 @@ export function BillingView() {
 
       <InvoicesTable />
       <AddCardSheet />
-      <TopUpSheet />
+      <TopUpSheet rules={liveRules ?? undefined} />
     </>
   )
 }

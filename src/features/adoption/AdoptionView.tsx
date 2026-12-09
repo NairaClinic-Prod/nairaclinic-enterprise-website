@@ -20,8 +20,8 @@ export function AdoptionView() {
         description={adoptionHeader.description}
         actions={
           <>
-            <DateRangeChip label={reportingPeriod} />
-            <Button variant="secondary">Send activation nudge</Button>
+            {/* <DateRangeChip label={reportingPeriod} /> */}
+            {/* <Button variant="secondary">Send activation nudge</Button> */}
             <Button>
               <Icon name="download" className="text-[18px]" />
               Export utilization CSV

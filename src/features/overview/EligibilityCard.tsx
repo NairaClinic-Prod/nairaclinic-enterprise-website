@@ -1,30 +1,44 @@
 "use client"
 
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Credit } from "@/components/common/CreditMark"
 import { LensCard } from "@/features/overview/LensCard"
-import { eligibilitySummary } from "@/data/overview"
-import { textToneClass } from "@/lib/tones"
-import { cn } from "@/lib/utils"
+import { useEnterpriseDashboard, useEnterpriseRoster } from "@/hooks/use-enterprise-queries"
 import { useOverviewStore } from "@/stores/overview-store"
 
 export function EligibilityCard() {
   const setDrawerOpen = useOverviewStore((state) => state.setDrawerOpen)
+  const { data: roster } = useEnterpriseRoster()
+  const { data: dashboard } = useEnterpriseDashboard()
+
+  const list = roster ?? []
+  const active = list.filter((m) => m.membershipActive && m.accountActive)
+  const pending2fa = active.filter((m) => !m.twoFactorEnabled)
+  const locked = list.filter((m) => m.locked)
+  const spentKobo = dashboard?.credit.spentThisMonthKobo ?? 0
+
+  const rows = [
+    { label: "Active seats", value: String(active.length) },
+    { label: "Awaiting two-factor setup", value: String(pending2fa.length) },
+    { label: "Locked seats", value: String(locked.length) },
+  ]
 
   return (
     <LensCard groups={["hr", "finance"]} className="justify-between gap-gutter-md">
       <CardHeader className="flex items-start justify-between gap-gutter-sm">
         <div>
-          <CardTitle>{eligibilitySummary.title}</CardTitle>
-          <CardDescription>{eligibilitySummary.subtitle}</CardDescription>
+          <CardTitle>Eligibility this month</CardTitle>
+          <CardDescription>Live from your staff roster</CardDescription>
         </div>
         <span className="font-mono text-mono-sm text-light-primary tabular-nums">
-          {eligibilitySummary.enrolled}
+          <Credit value={Math.round(spentKobo / 100)} />
         </span>
       </CardHeader>
 
       <div className="flex flex-col gap-gutter-sm">
-        {eligibilitySummary.rows.map((row) => (
+        {rows.map((row) => (
           <div
             key={row.label}
             className="flex items-center justify-between border-b border-border py-2 last:border-b-0"
@@ -32,12 +46,7 @@ export function EligibilityCard() {
             <span className="font-body text-body-md text-light-on-surface-variant">
               {row.label}
             </span>
-            <span
-              className={cn(
-                "font-mono text-mono-md tabular-nums",
-                textToneClass[row.tone ?? "default"]
-              )}
-            >
+            <span className="font-mono text-mono-md text-light-on-surface tabular-nums">
               {row.value}
             </span>
           </div>
@@ -46,9 +55,11 @@ export function EligibilityCard() {
 
       <CardFooter className="flex items-center justify-between gap-gutter-sm">
         <Button variant="tonal" onClick={() => setDrawerOpen(true)}>
-          Review 48 pending
+          Review {pending2fa.length + locked.length} pending
         </Button>
-        <Button variant="ghost">Remind 242</Button>
+        <Button variant="ghost" render={<Link href="/eligibility" />}>
+          View roster
+        </Button>
       </CardFooter>
     </LensCard>
   )

@@ -20,8 +20,8 @@ export function EligibilityView() {
         description={eligibilityHeader.description}
         actions={
           <>
-            <DateRangeChip label={reportingPeriod} />
-            <Button variant="secondary">Remind 242 unactivated</Button>
+            {/* <DateRangeChip label={reportingPeriod} /> */}
+            {/* <Button variant="secondary">Remind 242 unactivated</Button> */}
             <Button variant="secondary" onClick={() => setAddOpen(true)}>
               <Icon name="person_add" className="text-[18px]" />
               Add user

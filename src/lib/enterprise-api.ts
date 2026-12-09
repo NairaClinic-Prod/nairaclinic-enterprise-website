@@ -140,6 +140,31 @@ export async function enterpriseMe(token?: string): Promise<{ success: boolean; 
   return enterpriseApiRequest("/enterprise/auth/me", { token });
 }
 
+export async function enterpriseTopupInitialize(input: {
+  amountKobo: number;
+  callbackUrl?: string;
+}): Promise<{
+  success: boolean;
+  data: {
+    transaction: { id: string; amountKobo: number; bonusKobo: number; creditKobo: number; status: string; createdAt: string };
+    authorizationUrl: string;
+    reference: string;
+  };
+}> {
+  return enterpriseApiRequest("/enterprise/billing/topup", { method: "POST", body: input });
+}
+
+export async function enterpriseTopupVerify(input: { reference: string }): Promise<{
+  success: boolean;
+  data: {
+    transaction: { id: string; amountKobo: number; bonusKobo: number; creditKobo: number; status: string; createdAt: string };
+    balanceKobo: number;
+    alreadyPosted: boolean;
+  };
+}> {
+  return enterpriseApiRequest("/enterprise/billing/topup/verify", { method: "POST", body: input });
+}
+
 export async function enterpriseCreditRules(): Promise<{
   success: boolean;
   data: {

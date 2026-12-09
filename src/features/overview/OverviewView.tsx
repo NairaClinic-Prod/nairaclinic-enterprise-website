@@ -27,10 +27,10 @@ export function OverviewView() {
         description={overviewHeader.description}
         actions={
           <>
-            <DateRangeChip label={reportingPeriod} />
-            <Button variant="secondary" render={<Link href="/eligibility" />}>
+            {/* <DateRangeChip label={reportingPeriod} /> */}
+            {/* <Button variant="secondary" render={<Link href="/eligibility" />}>
               Manage eligibility
-            </Button>
+            </Button> */}
             <Button>
               <Icon name="download" className="text-[18px]" />
               Export Q4 report

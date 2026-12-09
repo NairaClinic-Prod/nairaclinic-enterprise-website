@@ -2,10 +2,10 @@ import { create } from "zustand"
 
 export type SeatFilter =
   | "all"
-  | "Active user"
-  | "Activated"
-  | "Unactivated"
-  | "Pending Jan 1"
+  | "active"
+  | "disabled"
+  | "pending-2fa"
+  | "locked"
 
 type EligibilityState = {
   seatFilter: SeatFilter

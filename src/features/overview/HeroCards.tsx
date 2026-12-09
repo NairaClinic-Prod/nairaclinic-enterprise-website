@@ -1,65 +1,53 @@
-import { Metric } from "@/components/common/Metric"
-import { Credit } from "@/components/common/CreditMark"
-import { Badge } from "@/components/ui/badge"
-import { LensCard } from "@/features/overview/LensCard"
-import { adoptionHero, creditHero } from "@/data/overview"
-import { cn } from "@/lib/utils"
+"use client"
 
-type HeroCardProps = {
-  label: string
-  value: string | number
-  creditValue?: boolean
-  detail?: string
-  badge?: string
-  metrics: { label: string; value: string | number; tone?: "primary"; credit?: boolean }[]
-  groups: ("hr" | "finance" | "leadership")[]
-  metricsClass: string
+import { Credit } from "@/components/common/CreditMark"
+import { LensCard } from "@/features/overview/LensCard"
+import { Metric } from "@/components/common/Metric"
+import { useEnterpriseDashboard, useEnterpriseRoster } from "@/hooks/use-enterprise-queries"
+
+function WorkforceCard() {
+  const { data: roster, isLoading } = useEnterpriseRoster()
+  const list = roster ?? []
+  const active = list.filter((m) => m.membershipActive && m.accountActive)
+  const with2fa = active.filter((m) => m.twoFactorEnabled)
+  const coverage = active.length ? Math.round((with2fa.length / active.length) * 100) : 0
+
+  return (
+    <LensCard groups={["hr", "leadership"]} className="justify-between gap-gutter-md">
+      <div className="flex flex-col gap-1">
+        <span className="font-label text-label-md text-light-on-surface-variant">Workforce coverage</span>
+        <span className="font-headline text-display-lg text-light-on-surface tabular-nums">
+          {isLoading ? "…" : active.length.toLocaleString("en-NG")}
+        </span>
+        <span className="font-body text-body-sm text-light-on-surface-variant">
+          {isLoading ? "Loading roster…" : `active seats of ${list.length.toLocaleString("en-NG")} on the roster`}
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-gutter-md">
+        <Metric label="2FA coverage" value={isLoading ? "…" : `${coverage}%`} tone={coverage === 100 ? "primary" : "default"} />
+        <Metric label="Locked seats" value={isLoading ? "…" : String(list.filter((m) => m.locked).length)} />
+      </div>
+    </LensCard>
+  )
 }
 
-function HeroCard({
-  label,
-  value,
-  creditValue = false,
-  detail,
-  badge,
-  metrics,
-  groups,
-  metricsClass,
-}: HeroCardProps) {
-  return (
-    <LensCard groups={groups} className="justify-between gap-gutter-lg">
-      <div className="flex items-start justify-between gap-gutter-md">
-        <div className="flex flex-col gap-1">
-          <span className="font-label text-label-md text-light-on-surface-variant">
-            {label}
-          </span>
-          <div className="flex items-center gap-gutter-sm">
-            <span className="font-headline text-display-lg text-light-on-surface tabular-nums">
-              {creditValue && typeof value === "number" ? <Credit value={value} /> : value}
-            </span>
-            {detail ? (
-              <span className="font-mono text-mono-md text-light-on-surface-variant tabular-nums">
-                {detail}
-              </span>
-            ) : null}
-          </div>
-        </div>
-        {badge ? (
-          <Badge role="status" className="gap-1 py-1">
-            {badge}
-          </Badge>
-        ) : null}
-      </div>
+function CreditCard() {
+  const { data, isLoading } = useEnterpriseDashboard()
+  const balance = data?.credit.balanceKobo ?? 0
+  const spent = data?.credit.spentThisMonthKobo ?? 0
 
-      <div
-        className={cn(
-          "grid gap-gutter-md border-t border-border pt-gutter-md",
-          metricsClass
-        )}
-      >
-        {metrics.map((metric) => (
-          <Metric key={metric.label} {...metric} />
-        ))}
+  return (
+    <LensCard groups={["finance", "leadership"]} className="justify-between gap-gutter-md">
+      <div className="flex flex-col gap-1">
+        <span className="font-label text-label-md text-light-on-surface-variant">Credit balance</span>
+        <span className="font-headline text-display-lg text-light-on-surface tabular-nums">
+          {isLoading ? "…" : <Credit value={Math.round(balance / 100)} />}
+        </span>
+        <span className="font-body text-body-sm text-light-on-surface-variant">Live from your ledger</span>
+      </div>
+      <div className="grid grid-cols-2 gap-gutter-md">
+        <Metric label="Spent this month" value={isLoading ? "…" : <Credit value={Math.round(spent / 100)} />} />
+        <Metric label="Active seats" value={isLoading ? "…" : String(data?.staff.active ?? 0)} />
       </div>
     </LensCard>
   )
@@ -67,21 +55,9 @@ function HeroCard({
 
 export function HeroCards() {
   return (
-    <section
-      aria-label="Executive summary"
-      className="grid grid-cols-1 items-stretch gap-gutter-lg lg:grid-cols-2"
-    >
-      <HeroCard
-        {...adoptionHero}
-        groups={["hr", "leadership"]}
-        metricsClass="grid-cols-3"
-      />
-      <HeroCard
-        {...creditHero}
-        creditValue
-        groups={["finance", "leadership"]}
-        metricsClass="grid-cols-2 xl:grid-cols-4"
-      />
+    <section aria-label="Executive summary" className="grid grid-cols-1 items-stretch gap-gutter-lg lg:grid-cols-2">
+      <WorkforceCard />
+      <CreditCard />
     </section>
   )
 }
