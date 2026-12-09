@@ -1,4 +1,5 @@
 import { getEnterpriseApiBaseUrl } from "./enterprise-api-base";
+import type { EnterpriseCreditRules } from "./enterprise-credit";
 
 function getApiBaseUrlOrThrow(): string {
   const url = getEnterpriseApiBaseUrl();
@@ -427,10 +428,53 @@ export type EnterpriseInvite = {
   id: string;
   orgId: string;
   phone: string;
+  department: string | null;
   status: string;
   createdAt: string;
   expiresAt: string;
 };
+
+export type EnterpriseUserPreview = {
+  id: string;
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  userType: string;
+  photoUrl: string | null;
+  coveredElsewhere: boolean;
+  alreadyCoveredHere: boolean;
+  invited: boolean;
+};
+
+export async function enterpriseLookupUser(input: { phone: string }): Promise<{
+  success: boolean;
+  data: { user: EnterpriseUserPreview | null };
+}> {
+  return enterpriseApiRequest(`/enterprise/users/lookup?phone=${encodeURIComponent(input.phone)}`);
+}
+
+export async function enterpriseRemindInvites(): Promise<{
+  success: boolean;
+  data: { reminded: number; pending: number };
+}> {
+  return enterpriseApiRequest("/enterprise/invites/remind", { method: "POST" });
+}
+
+export async function enterpriseUpdateInvite(
+  id: string,
+  input: { department?: string | null },
+): Promise<{ success: boolean; data: { invite: EnterpriseInvite } }> {
+  return enterpriseApiRequest(`/enterprise/invites/${encodeURIComponent(id)}`, { method: "PATCH", body: input });
+}
+
+export async function enterpriseUpdateCreditRules(input: {
+  earnThresholdNgn?: number;
+  earnHighBonusPercent?: number;
+  earnLowBonusNgn?: number;
+  spendMultiplier?: number;
+}): Promise<{ success: boolean; data: { rules: EnterpriseCreditRules } }> {
+  return enterpriseApiRequest("/enterprise/credit-rules", { method: "PATCH", body: input });
+}
 
 export type EnterpriseMember = {
   userId: string;
@@ -444,9 +488,10 @@ export type EnterpriseMember = {
   joinedAt: string;
   spentKobo: number;
   charges: number;
+  lastSpentAt: string | null;
 };
 
-export async function enterpriseInviteMember(input: { phone: string }): Promise<{
+export async function enterpriseInviteMember(input: { phone: string; department?: string | null }): Promise<{
   success: boolean;
   data: { invite: EnterpriseInvite; duplicate: boolean };
 }> {

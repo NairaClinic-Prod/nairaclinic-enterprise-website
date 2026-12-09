@@ -4,15 +4,11 @@ import { Icon } from "@/components/common/Icon"
 import { PageHeader } from "@/components/common/PageHeader"
 import { Button } from "@/components/ui/button"
 import { AddCardSheet } from "@/features/billing/AddCardSheet"
-import { MemberSpendCard } from "@/features/billing/MemberSpendCard"
 import { TopUpSheet } from "@/features/billing/TopUpSheet"
 import { BalanceCard } from "@/features/billing/BalanceCard"
-import { ContractCard } from "@/features/billing/ContractCard"
 import { InvoicesTable } from "@/features/billing/InvoicesTable"
-import { PaymentCard } from "@/features/billing/PaymentCard"
 import { PaymentMethodsCard } from "@/features/billing/PaymentMethodsCard"
 import { ProcessingCard } from "@/features/billing/ProcessingCard"
-import { TransactionsTable } from "@/features/billing/TransactionsTable"
 import { billingHeader } from "@/data/billing"
 import { usePaymentsStore } from "@/stores/payments-store"
 import { enterpriseCreditRules } from "@/lib/enterprise-api"
@@ -54,28 +50,10 @@ export function BillingView() {
         <PaymentMethodsCard />
       </section>
 
+      <InvoicesTable />
+
       <ProcessingCard />
 
-      <TransactionsTable />
-
-      <section
-        aria-label="Member spending"
-        className="grid grid-cols-1 items-stretch gap-gutter-lg lg:grid-cols-3"
-      >
-        <div className="lg:col-span-2">
-          <MemberSpendCard />
-        </div>
-      </section>
-
-      <section
-        aria-label="Contract and roster sync"
-        className="grid grid-cols-1 items-stretch gap-gutter-lg lg:grid-cols-3"
-      >
-        <ContractCard />
-        <PaymentCard />
-      </section>
-
-      <InvoicesTable />
       <AddCardSheet />
       <TopUpSheet rules={liveRules ?? undefined} />
     </>

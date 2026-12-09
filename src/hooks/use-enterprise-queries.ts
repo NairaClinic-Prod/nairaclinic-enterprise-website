@@ -139,12 +139,53 @@ export function useEnterpriseInvites() {
 export function useInviteMember() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (phone: string) => {
+    mutationFn: async (input: { phone: string; department?: string | null }) => {
       const { enterpriseInviteMember } = await import("@/lib/enterprise-api")
-      return (await enterpriseInviteMember({ phone })).data
+      return (await enterpriseInviteMember(input)).data
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["enterprise", "invites"] })
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "analytics"] })
+    },
+  })
+}
+
+export function useUpdateInviteDepartment() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, department }: { id: string; department: string | null }) => {
+      const { enterpriseUpdateInvite } = await import("@/lib/enterprise-api")
+      return (await enterpriseUpdateInvite(id, { department })).data.invite
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "invites"] })
+    },
+  })
+}
+
+export function useRemindInvites() {
+  return useMutation({
+    mutationFn: async () => {
+      const { enterpriseRemindInvites } = await import("@/lib/enterprise-api")
+      return (await enterpriseRemindInvites()).data
+    },
+  })
+}
+
+export function useUpdateCreditRules() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: {
+      earnThresholdNgn?: number
+      earnHighBonusPercent?: number
+      earnLowBonusNgn?: number
+      spendMultiplier?: number
+    }) => {
+      const { enterpriseUpdateCreditRules } = await import("@/lib/enterprise-api")
+      return (await enterpriseUpdateCreditRules(input)).data.rules
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "credit-rules"] })
     },
   })
 }
