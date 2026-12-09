@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useEnterpriseProfile, useUpdateOrg, type EnterpriseProfileData } from "@/hooks/use-enterprise-queries"
+import { PhoneField } from "@/components/common/PhoneField"
 
 function OrgForm({ org }: { org: EnterpriseProfileData["org"] }) {
   const update = useUpdateOrg()
@@ -86,7 +87,7 @@ function OrgForm({ org }: { org: EnterpriseProfileData["org"] }) {
           </div>
           <div className="grid gap-1.5">
             <label htmlFor="org-altphone" className="font-label text-label-md text-light-on-surface">Alternate phone</label>
-            <Input id="org-altphone" value={altPhone} onChange={(e) => setAltPhone(e.target.value)} maxLength={40} placeholder="080…" className="h-11 rounded-xl" />
+            <PhoneField id="org-altphone" value={altPhone} onChange={setAltPhone} className="h-11 rounded-xl" />
           </div>
           <div className="grid gap-1.5">
             <label htmlFor="org-target" className="font-label text-label-md text-light-on-surface">Activation target (%)</label>

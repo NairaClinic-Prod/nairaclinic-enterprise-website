@@ -13,6 +13,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { useDepartments, useInviteMember } from "@/hooks/use-enterprise-queries"
+import { PhoneField } from "@/components/common/PhoneField"
 import { enterpriseLookupUser, type EnterpriseUserPreview } from "@/lib/enterprise-api"
 import { cn } from "@/lib/utils"
 
@@ -121,15 +122,10 @@ export function AddEmployeeDialog({ open, onOpenChange }: { open: boolean; onOpe
               <label htmlFor="add-employee-phone" className="font-label text-label-md text-light-on-surface">
                 Phone number
               </label>
-              <Input
+              <PhoneField
                 id="add-employee-phone"
-                type="tel"
-                inputMode="tel"
                 value={phone}
-                onChange={(e) => { setPhone(e.target.value); setError(null) }}
-                placeholder="0803 123 4567"
-                className="pl-4 font-mono tabular-nums"
-                autoFocus
+                onChange={(full) => { setPhone(full); setError(null) }}
               />
               <Button type="submit" disabled={busy}>
                 {busy ? "Adding employee…" : "Add Employee"}
