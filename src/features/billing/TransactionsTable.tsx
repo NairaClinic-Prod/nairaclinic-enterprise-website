@@ -154,7 +154,7 @@ export function TransactionsTable() {
             {isLoading ? (
               <TableRow>
                 <TableCell colSpan={7} className="py-4">
-                  <BrandLoader overlay={false} size={56} label="Loading transactions…" />
+                  <BrandLoader overlay={false} size={48} label="Loading transactions…" />
                 </TableCell>
               </TableRow>
             ) : isError ? (

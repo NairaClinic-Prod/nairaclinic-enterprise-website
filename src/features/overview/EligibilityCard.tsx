@@ -17,7 +17,7 @@ export function EligibilityCard() {
   const enrolled = eligibility?.enrolledVerified ?? 0
   const invited = eligibility?.invitedNotActivated ?? 0
   const review = eligibility?.needsReview ?? 0
-  const seats = enrolled + staff.length
+  const seats = analytics?.summary.seats ?? enrolled + staff.length
   const enrolledPct = seats ? (enrolled / seats) * 100 : 0
 
   return (
@@ -35,7 +35,7 @@ export function EligibilityCard() {
       </CardHeader>
 
       {isLoading ? (
-        <BrandLoader overlay={false} size={56} label="Loading eligibility…" />
+        <BrandLoader overlay={false} size={48} label="Loading eligibility…" />
       ) : (
         <div className="flex flex-col gap-gutter-sm">
           <div className="flex items-center justify-between border-b border-border py-2">

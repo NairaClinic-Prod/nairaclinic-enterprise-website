@@ -198,7 +198,7 @@ function LoginForm() {
               <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Signing you in…</h1>
               <p className="mt-2 text-sm text-muted-foreground">Checking your personal login link. This takes a moment.</p>
               <div className="mt-8">
-                <BrandLoader overlay={false} size={64} label="Signing in with your login link" />
+                <BrandLoader overlay={false} size={56} label="Signing in with your login link" />
               </div>
             </>
           ) : null}

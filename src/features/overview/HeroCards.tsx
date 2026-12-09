@@ -28,33 +28,33 @@ function UtilizationCard() {
       </div>
 
       {isLoading ? (
-        <BrandLoader overlay={false} size={56} label="Loading utilization…" />
+        <BrandLoader overlay={false} size={48} label="Loading utilization…" />
       ) : (
         <>
           <div className="flex flex-wrap items-baseline gap-x-3">
-            <span className="font-headline text-display-lg text-light-on-surface tabular-nums">
+            <span className="font-headline text-headline-lg text-light-on-surface tabular-nums">
               {(s?.utilizationPct ?? 0).toFixed(1)}%
             </span>
             <span className="font-mono text-mono-md text-light-on-surface-variant tabular-nums">
-              {(s?.activeQuarter ?? 0).toLocaleString("en-NG")} / {(s?.covered ?? 0).toLocaleString("en-NG")}
+              {(s?.activeQuarter ?? 0).toLocaleString("en-NG")} / {(s?.utilizationBase ?? 0).toLocaleString("en-NG")} seats
             </span>
           </div>
           <div className="grid grid-cols-3 gap-gutter-md border-t border-border pt-gutter-md">
             <div>
               <p className="font-body text-body-sm text-light-on-surface-variant">Virtual visits (quarter)</p>
-              <p className="mt-1 font-title text-title-lg text-light-on-surface tabular-nums">
+              <p className="mt-1 font-title text-title-md text-light-on-surface tabular-nums">
                 {(s?.quarterVisits ?? 0).toLocaleString("en-NG")}
               </p>
             </div>
             <div>
               <p className="font-body text-body-sm text-light-on-surface-variant">Median wait time</p>
-              <p className="mt-1 font-title text-title-lg text-light-on-surface tabular-nums">
+              <p className="mt-1 font-title text-title-md text-light-on-surface tabular-nums">
                 {s?.medianWaitMins === null || s?.medianWaitMins === undefined ? "—" : `${s.medianWaitMins} min`}
               </p>
             </div>
             <div>
               <p className="font-body text-body-sm text-light-on-surface-variant">Employee CSAT</p>
-              <p className="mt-1 font-title text-title-lg text-light-on-surface tabular-nums">
+              <p className="mt-1 font-title text-title-md text-light-on-surface tabular-nums">
                 {s?.csatAvg === null || s?.csatAvg === undefined ? "—" : `${s.csatAvg.toFixed(1)} / 5.0`}
               </p>
             </div>
@@ -77,10 +77,10 @@ function CreditBalanceCard() {
       <span className="font-label text-label-md text-light-on-surface-variant">Credit balance</span>
 
       {isLoading ? (
-        <BrandLoader overlay={false} size={56} label="Loading credit…" />
+        <BrandLoader overlay={false} size={48} label="Loading credit…" />
       ) : (
         <>
-          <span className="font-headline text-display-lg text-light-on-surface tabular-nums">
+          <span className="font-headline text-headline-lg text-light-on-surface tabular-nums">
             <Credit value={Math.round(balance / 100)} />
           </span>
           <div className="grid grid-cols-2 gap-gutter-md border-t border-border pt-gutter-md sm:grid-cols-4">

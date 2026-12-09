@@ -22,7 +22,7 @@ export function MemberSpendCard() {
       </CardHeader>
 
       {isLoading ? (
-        <BrandLoader overlay={false} size={56} label="Loading member spending" />
+        <BrandLoader overlay={false} size={48} label="Loading member spending" />
       ) : isError ? (
         <p className="py-4 text-center font-body text-body-sm text-light-error">
           Couldn&apos;t load member spending. Check your connection and try again.

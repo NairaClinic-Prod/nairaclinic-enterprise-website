@@ -42,7 +42,7 @@ function CallbackInner() {
       <Card className="w-full max-w-md items-center gap-gutter-md p-8 text-center">
         {outcome.status === "checking" ? (
           <>
-            <BrandLoader overlay={false} size={56} label="Confirming your card" />
+            <BrandLoader overlay={false} size={48} label="Confirming your card" />
             <CardTitle>Confirming your card…</CardTitle>
             <CardDescription>Asking Paystack to confirm the ₦50 check. The check is refunded automatically.</CardDescription>
           </>

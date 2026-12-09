@@ -49,7 +49,7 @@ function CallbackInner() {
       <Card className="w-full max-w-md items-center gap-gutter-md p-8 text-center">
         {outcome.status === "checking" ? (
           <>
-            <BrandLoader overlay={false} size={56} label="Confirming your payment" />
+            <BrandLoader overlay={false} size={48} label="Confirming your payment" />
             <CardTitle>Confirming your payment…</CardTitle>
             <CardDescription>Asking Paystack whether the money landed. This takes a few seconds.</CardDescription>
           </>

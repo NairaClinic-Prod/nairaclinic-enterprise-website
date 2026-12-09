@@ -23,7 +23,7 @@ export function VisitCategoriesCard() {
       </CardHeader>
 
       {isLoading ? (
-        <BrandLoader overlay={false} size={56} />
+        <BrandLoader overlay={false} size={48} />
       ) : !categories.length ? (
         <EmptyState
           icon="pie_chart"

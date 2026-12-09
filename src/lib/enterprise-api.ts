@@ -167,6 +167,8 @@ export type EnterpriseAnalytics = {
   summary: {
     covered: number;
     activeQuarter: number;
+    seats: number | null;
+    utilizationBase: number;
     utilizationPct: number;
     quarterVisits: number;
     quarterGrowthPct: number | null;

@@ -8,7 +8,7 @@ export function CreditGlyph({ className }: { className?: string }) {
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
-      className={cn("size-[1em] shrink-0", className)}
+      className={cn("size-[0.52em] shrink-0", className)}
     >
       <path
         d="M17.8 8.2A8.2 8.2 0 1 0 17.8 15.8"
@@ -47,13 +47,14 @@ export function Credit({
   const shown = value < 0 ? "−" : signed && value > 0 ? "+" : ""
   const text = compact ? compactCredits(Math.abs(value)) : groupWholeCredits(Math.abs(value))
   const spoken = `${value < 0 ? "minus " : signed && value > 0 ? "plus " : ""}${groupWholeCredits(Math.abs(value))} credits`
+  // the mark sits on the figures' baseline, like a currency symbol, at any size
   return (
-    <span className={cn("inline-flex items-center gap-1 tabular-nums", className)}>
+    <span className={cn("inline-flex items-baseline gap-1 tabular-nums", className)}>
       <span aria-hidden="true">
         {shown}
         {text}
       </span>
-      <CreditGlyph />
+      <CreditGlyph className="flex pt-[auto]"/>
       <span className="sr-only">{spoken}</span>
     </span>
   )

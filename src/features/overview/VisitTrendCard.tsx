@@ -34,7 +34,7 @@ export function VisitTrendCard() {
       </CardHeader>
 
       {isLoading ? (
-        <BrandLoader overlay={false} size={56} label="Loading visit trend…" />
+        <BrandLoader overlay={false} size={48} label="Loading visit trend…" />
       ) : !total ? (
         <EmptyState
           icon="trending_up"
@@ -47,7 +47,7 @@ export function VisitTrendCard() {
             {months.map((m) => (
               <div key={m.month} className="flex min-w-0 flex-1 flex-col items-center gap-1">
                 <span className="font-mono text-mono-sm text-light-on-surface tabular-nums">{m.visits}</span>
-                <div className="flex h-32 w-full items-end justify-center">
+                <div className="flex h-28 w-full items-end justify-center">
                   <div
                     className={`w-full max-w-10 rounded-t-md ${m.current ? "bg-accent" : "bg-light-primary"}`}
                     style={{ height: `${max ? Math.max(6, Math.round((m.visits / max) * 100)) : 0}%` }}

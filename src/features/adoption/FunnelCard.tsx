@@ -30,7 +30,7 @@ export function FunnelCard() {
       </CardHeader>
 
       {isLoading ? (
-        <BrandLoader overlay={false} size={56} />
+        <BrandLoader overlay={false} size={48} />
       ) : !hasFlow ? (
         <EmptyState
           icon="filter_alt"

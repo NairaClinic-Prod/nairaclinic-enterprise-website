@@ -22,6 +22,7 @@ export function DepartmentTable() {
   const { data, isLoading } = useEnterpriseAnalytics()
   const departments = data?.departments ?? []
   const enrolled = departments.reduce((n, d) => n + d.members, 0)
+  const seats = data?.summary.seats ?? enrolled
   const quarterLabel = (() => {
     const now = new Date()
     return `Q${Math.floor(now.getMonth() / 3) + 1} visits`
@@ -34,13 +35,13 @@ export function DepartmentTable() {
         description="Enrollment, quarterly utilization, and visits across your departments"
         aside={
           <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-            {departments.length} department{departments.length === 1 ? "" : "s"} · {enrolled.toLocaleString("en-NG")} enrolled
+            {departments.length} department{departments.length === 1 ? "" : "s"} · {seats.toLocaleString("en-NG")} seats
           </span>
         }
       />
 
       {isLoading ? (
-        <BrandLoader overlay={false} size={56} label="Loading departments…" />
+        <BrandLoader overlay={false} size={48} label="Loading departments…" />
       ) : !departments.length ? (
         <EmptyState
           icon="corporate_fare"

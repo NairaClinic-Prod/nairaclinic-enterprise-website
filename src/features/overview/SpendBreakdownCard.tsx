@@ -23,7 +23,7 @@ export function SpendBreakdownCard() {
       </CardHeader>
 
       {isLoading ? (
-        <BrandLoader overlay={false} size={56} label="Loading spend…" />
+        <BrandLoader overlay={false} size={48} label="Loading spend…" />
       ) : !total ? (
         <p className="py-6 text-center font-body text-body-sm text-light-on-surface-variant">
           No spend yet. Service totals appear here once credit is used.

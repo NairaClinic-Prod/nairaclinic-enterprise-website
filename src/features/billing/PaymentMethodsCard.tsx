@@ -63,7 +63,7 @@ export function PaymentMethodsCard() {
         </CardHeader>
 
         {isLoading ? (
-          <BrandLoader overlay={false} size={56} label="Loading payment methods" />
+          <BrandLoader overlay={false} size={48} label="Loading payment methods" />
         ) : isError ? (
           <p className="py-6 text-center font-body text-body-sm text-light-error">
             Couldn&apos;t load your cards. Check your connection and try again.

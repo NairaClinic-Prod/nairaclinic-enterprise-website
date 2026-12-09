@@ -140,7 +140,7 @@ export function RosterTable() {
             {isLoading ? (
               <TableRow>
                 <TableCell colSpan={6} className="py-4">
-                  <BrandLoader overlay={false} size={56} label="Loading roster…" />
+                  <BrandLoader overlay={false} size={48} label="Loading roster…" />
                 </TableCell>
               </TableRow>
             ) : isError ? (

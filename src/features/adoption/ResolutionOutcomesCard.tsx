@@ -19,7 +19,7 @@ export function ResolutionOutcomesCard() {
       </CardHeader>
 
       {isLoading ? (
-        <BrandLoader overlay={false} size={56} />
+        <BrandLoader overlay={false} size={48} />
       ) : !total ? (
         <div className="py-6 text-center font-body text-body-sm text-light-on-surface-variant">
           No completed visits yet. Outcomes appear once care is used.
