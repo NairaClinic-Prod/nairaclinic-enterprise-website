@@ -71,12 +71,13 @@ export function EnterpriseGuard({ children }: { children: ReactNode }) {
       )
     }
     // the real dashboard renders underneath, blurred and inert, so the lock
-    // panel sits over a preview of the product instead of a plain background
+    // panel sits over a preview of the product instead of a plain background.
+    // the backdrop never scrolls: the fixed panel owns the only scroll here
     return (
       <div className="flex min-h-screen flex-col lg:h-screen lg:flex-row lg:overflow-hidden">
         <Sidebar />
-        <main className="min-w-0 flex-1 p-gutter-lg lg:h-screen lg:min-h-0 lg:overflow-y-auto lg:p-page-margin">
-          <div inert aria-hidden="true" className="pointer-events-none mx-auto flex max-w-7xl select-none flex-col gap-gutter-lg blur-sm">
+        <main className="min-w-0 flex-1 overflow-hidden px-gutter-lg pt-gutter-lg pb-gutter-md lg:h-screen lg:min-h-0 lg:px-page-margin lg:pt-page-margin lg:pb-gutter-md">
+          <div inert aria-hidden="true" className="pointer-events-none mx-auto flex max-h-screen max-w-7xl select-none flex-col gap-gutter-lg overflow-hidden blur-sm">
             {children}
           </div>
           <div className="fixed inset-0 z-[60] flex overflow-y-auto bg-background/60 p-gutter-lg lg:left-60">
@@ -99,7 +100,7 @@ export function EnterpriseGuard({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col lg:h-screen lg:flex-row lg:overflow-hidden">
       <Sidebar />
-      <main className="min-w-0 flex-1 p-gutter-lg lg:h-screen lg:min-h-0 lg:overflow-y-auto lg:p-page-margin">
+      <main className="min-w-0 flex-1 px-gutter-lg pt-gutter-lg pb-gutter-md lg:h-screen lg:min-h-0 lg:overflow-y-auto lg:px-page-margin lg:pt-page-margin lg:pb-gutter-md">
         <div className="mx-auto flex max-w-7xl flex-col gap-gutter-lg">{children}</div>
       </main>
     </div>

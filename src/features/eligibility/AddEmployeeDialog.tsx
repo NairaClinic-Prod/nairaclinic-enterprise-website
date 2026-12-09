@@ -12,6 +12,7 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useDepartments, useInviteMember } from "@/hooks/use-enterprise-queries"
 import { PhoneField } from "@/components/common/PhoneField"
 import { enterpriseLookupUser, type EnterpriseUserPreview } from "@/lib/enterprise-api"
@@ -169,17 +170,20 @@ export function AddEmployeeDialog({ open, onOpenChange }: { open: boolean; onOpe
                     Department
                   </label>
                   {options.length ? (
-                    <select
-                      id="add-user-department"
-                      value={options.some((d) => d.name === department) ? department : ""}
-                      onChange={(e) => setDepartment(e.target.value)}
-                      className="h-10 rounded-lg border border-input bg-background px-3 font-body text-body-md text-light-on-surface"
+                    <Select
+                      value={options.some((d) => d.name === department) ? department : "__unassigned"}
+                      onValueChange={(v) => setDepartment(v === "__unassigned" ? "" : String(v))}
                     >
-                      <option value="">Unassigned</option>
-                      {options.map((d) => (
-                        <option key={d.id} value={d.name}>{d.name}</option>
-                      ))}
-                    </select>
+                      <SelectTrigger id="add-user-department" aria-label="Department">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__unassigned">Unassigned</SelectItem>
+                        {options.map((d) => (
+                          <SelectItem key={d.id} value={d.name}>{d.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   ) : (
                     <Input
                       id="add-user-department"

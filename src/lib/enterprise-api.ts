@@ -374,6 +374,10 @@ export async function enterpriseUpdateMember(
   return enterpriseApiRequest(`/enterprise/members/${encodeURIComponent(userId)}`, { method: "PATCH", body: input });
 }
 
+export async function enterpriseRemoveMember(userId: string): Promise<{ success: boolean }> {
+  return enterpriseApiRequest(`/enterprise/members/${encodeURIComponent(userId)}`, { method: "DELETE" });
+}
+
 export async function enterpriseTopupInitialize(input: {
   amountKobo: number;
   callbackUrl?: string;

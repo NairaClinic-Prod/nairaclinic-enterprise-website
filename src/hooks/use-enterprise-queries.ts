@@ -313,6 +313,21 @@ export function useDeleteDepartment() {
   })
 }
 
+export function useRemoveMember() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (userId: string) => {
+      const { enterpriseRemoveMember } = await import("@/lib/enterprise-api")
+      return enterpriseRemoveMember(userId)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "members"] })
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "roster"] })
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "analytics"] })
+    },
+  })
+}
+
 export function useUpdateMemberCap() {
   const queryClient = useQueryClient()
   return useMutation({
