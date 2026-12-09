@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/common/PageHeader"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
-import { AddUserDialog } from "@/features/eligibility/AddUserDialog"
+import { AddEmployeeDialog } from "@/features/eligibility/AddEmployeeDialog"
 import { EligibilityTable, useUsageRows } from "@/features/eligibility/EligibilityTable"
 import { useRemindInvites } from "@/hooks/use-enterprise-queries"
 import { eligibilityHeader } from "@/data/eligibility"
@@ -108,7 +108,7 @@ export function EligibilityView() {
             ) : null}
             <Button onClick={() => setDialogOpen(true)}>
               <Icon name="person_add" className="text-[18px]" />
-              Add user
+              Add employee
             </Button>
             <Button variant="secondary" onClick={() => { setExporting(true); try { exportCsv() } finally { setExporting(false) } }} disabled={exporting || !rows.length}>
               <Icon name="download" className="text-[18px]" />
@@ -164,7 +164,7 @@ export function EligibilityView() {
       </section>
 
       <EligibilityTable />
-      <AddUserDialog open={dialogOpen} onOpenChange={setDialogOpen} />
+      <AddEmployeeDialog open={dialogOpen} onOpenChange={setDialogOpen} />
     </>
   )
 }

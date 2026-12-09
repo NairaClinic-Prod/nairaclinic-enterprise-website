@@ -23,7 +23,7 @@ type Stage =
 
 // adds a user by phone number: the number is looked up first so staff see
 // exactly who they are inviting, then a department is attached to the invite
-export function AddUserDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function AddEmployeeDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const [phone, setPhone] = useState("")
   const [stage, setStage] = useState<Stage>({ name: "phone" })
   const [department, setDepartment] = useState("")
@@ -106,7 +106,7 @@ export function AddUserDialog({ open, onOpenChange }: { open: boolean; onOpenCha
         <div className="flex flex-col gap-gutter-md">
           <div className="flex items-center justify-between gap-gutter-sm border-b border-border pb-gutter-sm">
             <div>
-              <SheetTitle>Add user</SheetTitle>
+              <SheetTitle>Add employee</SheetTitle>
               <SheetDescription>
                 Enter their phone number to see who you are inviting, then send the invite.
               </SheetDescription>
@@ -118,11 +118,11 @@ export function AddUserDialog({ open, onOpenChange }: { open: boolean; onOpenCha
 
           {stage.name === "phone" ? (
             <form onSubmit={(e) => void lookUp(e)} className="flex flex-col gap-gutter-sm">
-              <label htmlFor="add-user-phone" className="font-label text-label-md text-light-on-surface">
+              <label htmlFor="add-employee-phone" className="font-label text-label-md text-light-on-surface">
                 Phone number
               </label>
               <Input
-                id="add-user-phone"
+                id="add-employee-phone"
                 type="tel"
                 inputMode="tel"
                 value={phone}

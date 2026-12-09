@@ -344,7 +344,7 @@ export function EligibilityTable() {
             {!isLoading && !isError && filtered.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="py-10 text-center font-body text-body-md text-light-on-surface-variant">
-                  {rows.length ? "Nobody matches this search." : "Nobody here yet. Add the first person with Add user above."}
+                  {rows.length ? "Nobody matches this search." : "Nobody here yet. Add the first person with Add employee above."}
                 </TableCell>
               </TableRow>
             ) : null}
