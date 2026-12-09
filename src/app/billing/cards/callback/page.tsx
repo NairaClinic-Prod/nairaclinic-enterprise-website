@@ -8,6 +8,7 @@ import { Credit } from "@/components/common/CreditMark"
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardTitle } from "@/components/ui/card"
 import { enterpriseVerifyCard } from "@/lib/enterprise-api"
+import { retryWhileUnconfirmed } from "@/lib/retry-unconfirmed"
 
 type Outcome =
   | { status: "checking" }
@@ -25,20 +26,14 @@ function CallbackInner() {
   useEffect(() => {
     if (!reference || ran.current) return
     ran.current = true
-    let alive = true
-    enterpriseVerifyCard({ reference })
+    retryWhileUnconfirmed(() => enterpriseVerifyCard({ reference }))
       .then((res) => {
-        if (!alive) return
         if (!res?.success) throw new Error("Verification failed.")
         setOutcome({ status: "saved", brand: res.data.card.brand, last4: res.data.card.last4 })
       })
       .catch((e: unknown) => {
-        if (!alive) return
         setOutcome({ status: "failed", message: e instanceof Error ? e.message : "We could not confirm that card." })
       })
-    return () => {
-      alive = false
-    }
   }, [reference])
 
   return (

@@ -8,6 +8,7 @@ import { Credit } from "@/components/common/CreditMark"
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardTitle } from "@/components/ui/card"
 import { enterpriseTopupVerify } from "@/lib/enterprise-api"
+import { retryWhileUnconfirmed } from "@/lib/retry-unconfirmed"
 import { formatNgn } from "@/lib/enterprise-credit"
 import { cn } from "@/lib/utils"
 
@@ -27,10 +28,8 @@ function CallbackInner() {
   useEffect(() => {
     if (!reference || ran.current) return
     ran.current = true
-    let alive = true
-    enterpriseTopupVerify({ reference })
+    retryWhileUnconfirmed(() => enterpriseTopupVerify({ reference }))
       .then((res) => {
-        if (!alive) return
         if (!res?.success) throw new Error("Verification failed.")
         setOutcome({
           status: "paid",
@@ -40,12 +39,8 @@ function CallbackInner() {
         })
       })
       .catch((e: unknown) => {
-        if (!alive) return
         setOutcome({ status: "failed", message: e instanceof Error ? e.message : "We could not confirm that payment." })
       })
-    return () => {
-      alive = false
-    }
   }, [reference])
 
   return (
