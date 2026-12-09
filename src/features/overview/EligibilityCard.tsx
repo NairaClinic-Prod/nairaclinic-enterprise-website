@@ -2,63 +2,69 @@
 
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { BrandLoader } from "@/components/BrandLoader"
 import { CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Credit } from "@/components/common/CreditMark"
 import { LensCard } from "@/features/overview/LensCard"
-import { useEnterpriseDashboard, useEnterpriseRoster } from "@/hooks/use-enterprise-queries"
-import { useOverviewStore } from "@/stores/overview-store"
+import { useEnterpriseAnalytics, useEnterpriseRoster } from "@/hooks/use-enterprise-queries"
 
 export function EligibilityCard() {
-  const setDrawerOpen = useOverviewStore((state) => state.setDrawerOpen)
-  const { data: roster } = useEnterpriseRoster()
-  const { data: dashboard } = useEnterpriseDashboard()
+  const { data: roster, isLoading: rosterLoading } = useEnterpriseRoster()
+  const { data: analytics, isLoading: analyticsLoading } = useEnterpriseAnalytics()
+  const isLoading = rosterLoading || analyticsLoading
 
-  const list = roster ?? []
-  const active = list.filter((m) => m.membershipActive && m.accountActive)
-  const pending2fa = active.filter((m) => !m.twoFactorEnabled)
-  const locked = list.filter((m) => m.locked)
-  const spentKobo = dashboard?.credit.spentThisMonthKobo ?? 0
-
-  const rows = [
-    { label: "Active seats", value: String(active.length) },
-    { label: "Awaiting two-factor setup", value: String(pending2fa.length) },
-    { label: "Locked seats", value: String(locked.length) },
-  ]
+  const staff = (roster ?? []).filter((m) => m.membershipActive && m.accountActive)
+  const eligibility = analytics?.eligibility
+  const enrolled = eligibility?.enrolledVerified ?? 0
+  const invited = eligibility?.invitedNotActivated ?? 0
+  const review = eligibility?.needsReview ?? 0
+  const seats = enrolled + staff.length
+  const enrolledPct = seats ? (enrolled / seats) * 100 : 0
 
   return (
     <LensCard groups={["hr", "finance"]} className="justify-between gap-gutter-md">
       <CardHeader className="flex items-start justify-between gap-gutter-sm">
         <div>
-          <CardTitle>Eligibility this month</CardTitle>
-          <CardDescription>Live from your staff roster</CardDescription>
+          <CardTitle>Plan eligibility</CardTitle>
+          <CardDescription>Roster &amp; seat activation</CardDescription>
         </div>
-        <span className="font-mono text-mono-sm text-light-primary tabular-nums">
-          <Credit value={Math.round(spentKobo / 100)} />
-        </span>
+        {!isLoading ? (
+          <span className="font-mono text-mono-sm text-light-primary tabular-nums">
+            {enrolledPct.toFixed(1)}% enrolled
+          </span>
+        ) : null}
       </CardHeader>
 
-      <div className="flex flex-col gap-gutter-sm">
-        {rows.map((row) => (
-          <div
-            key={row.label}
-            className="flex items-center justify-between border-b border-border py-2 last:border-b-0"
-          >
-            <span className="font-body text-body-md text-light-on-surface-variant">
-              {row.label}
-            </span>
+      {isLoading ? (
+        <BrandLoader overlay={false} size={56} label="Loading eligibility…" />
+      ) : (
+        <div className="flex flex-col gap-gutter-sm">
+          <div className="flex items-center justify-between border-b border-border py-2">
+            <span className="font-body text-body-md text-light-on-surface-variant">Enrolled &amp; verified</span>
             <span className="font-mono text-mono-md text-light-on-surface tabular-nums">
-              {row.value}
+              {enrolled.toLocaleString("en-NG")}
             </span>
           </div>
-        ))}
-      </div>
+          <div className="flex items-center justify-between border-b border-border py-2">
+            <span className="font-body text-body-md text-light-on-surface-variant">Invited, not activated</span>
+            <span className="font-mono text-mono-md text-light-on-surface tabular-nums">
+              {invited.toLocaleString("en-NG")}
+            </span>
+          </div>
+          <div className="flex items-center justify-between border-b border-border py-2 last:border-b-0">
+            <span className="font-body text-body-md text-light-on-surface-variant">Needs review</span>
+            <span className="font-mono text-mono-md text-accent tabular-nums">
+              {review.toLocaleString("en-NG")}
+            </span>
+          </div>
+        </div>
+      )}
 
       <CardFooter className="flex items-center justify-between gap-gutter-sm">
-        <Button variant="tonal" onClick={() => setDrawerOpen(true)}>
-          Review {pending2fa.length + locked.length} pending
+        <Button variant="tonal" render={<Link href="/eligibility" />}>
+          Review {review} pending
         </Button>
         <Button variant="ghost" render={<Link href="/eligibility" />}>
-          View roster
+          Remind {invited}
         </Button>
       </CardFooter>
     </LensCard>

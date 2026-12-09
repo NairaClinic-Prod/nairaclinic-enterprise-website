@@ -1,20 +1,18 @@
 "use client"
 
-import { Credit } from "@/components/common/CreditMark"
-import { EmptyState } from "@/components/common/EmptyState"
-import { ProgressBar } from "@/components/common/ProgressBar"
 import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { BrandLoader } from "@/components/BrandLoader"
+import { Badge } from "@/components/ui/badge"
+import { EmptyState } from "@/components/common/EmptyState"
 import { LensCard } from "@/features/overview/LensCard"
 import { useEnterpriseAnalytics } from "@/hooks/use-enterprise-queries"
-import type { BarTone } from "@/lib/tones"
-
-const BAR_TONES: BarTone[] = ["primary", "container", "outline", "accent"]
 
 export function VisitTrendCard() {
   const { data, isLoading } = useEnterpriseAnalytics()
-  const months = (data?.monthly ?? []).filter((m) => m.visits > 0)
+  const months = data?.summary.sixMonth ?? []
+  const total = months.reduce((n, m) => n + m.visits, 0)
   const max = months.reduce((n, m) => Math.max(n, m.visits), 0)
+  const growth = data?.summary.sixMonthGrowthPct ?? null
 
   return (
     <LensCard
@@ -23,34 +21,45 @@ export function VisitTrendCard() {
     >
       <CardHeader className="flex items-start justify-between gap-gutter-sm">
         <div>
-          <CardTitle>Visit trend</CardTitle>
-          <CardDescription>Completed visits per month this year</CardDescription>
+          <CardTitle>Visit volume trend</CardTitle>
+          <CardDescription>
+            Monthly visits{months.length ? ` (${months[0]!.label} – ${months[months.length - 1]!.label})` : ""}
+          </CardDescription>
         </div>
+        {isLoading || growth === null ? null : (
+          <Badge variant={growth < 0 ? "warning" : "success"}>
+            {growth > 0 ? "+" : ""}{growth.toFixed(1)}% 6M
+          </Badge>
+        )}
       </CardHeader>
 
       {isLoading ? (
-        <BrandLoader overlay={false} size={56} />
-      ) : !months.length ? (
+        <BrandLoader overlay={false} size={56} label="Loading visit trend…" />
+      ) : !total ? (
         <EmptyState
           icon="trending_up"
           title="No visit history yet"
           text="Monthly visit bars appear once your team starts using covered care."
         />
       ) : (
-        <div className="flex flex-col gap-gutter-sm">
-          {months.map((m, i) => (
-            <div key={m.month} className="flex flex-col gap-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-body text-body-md text-light-on-surface">
-                  {m.label}
-                </span>
-                <span className="font-mono text-mono-sm text-light-on-surface tabular-nums">
-                  {m.visits} visit{m.visits === 1 ? "" : "s"} · <Credit value={Math.round(m.creditKobo / 100)} />
+        <div>
+          <div className="flex items-stretch gap-gutter-sm" role="img" aria-label={`Monthly visits: ${months.map((m) => `${m.label} ${m.visits}`).join(", ")}`}>
+            {months.map((m) => (
+              <div key={m.month} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+                <span className="font-mono text-mono-sm text-light-on-surface tabular-nums">{m.visits}</span>
+                <div className="flex h-32 w-full items-end justify-center">
+                  <div
+                    className={`w-full max-w-10 rounded-t-md ${m.current ? "bg-accent" : "bg-light-primary"}`}
+                    style={{ height: `${max ? Math.max(6, Math.round((m.visits / max) * 100)) : 0}%` }}
+                  />
+                </div>
+                <span className="font-body text-body-sm text-light-on-surface-variant">
+                  {m.label}{m.current ? "*" : ""}
                 </span>
               </div>
-              <ProgressBar value={max ? Math.round((m.visits / max) * 100) : 0} tone={BAR_TONES[i % BAR_TONES.length]!} size="lg" />
-            </div>
-          ))}
+            ))}
+          </div>
+          <p className="mt-2 font-body text-body-sm text-light-on-surface-variant">*Current month is still in progress.</p>
         </div>
       )}
     </LensCard>

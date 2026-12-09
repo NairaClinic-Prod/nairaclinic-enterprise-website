@@ -163,7 +163,21 @@ export type EnterpriseAnalytics = {
   categories: { service: string; visits: number; creditKobo: number }[];
   funnel: { invited: number; covered: number; firstVisit: number; repeat: number };
   outcomes: { completedVisits: number; completedKobo: number; refundedVisits: number; refundedKobo: number };
-  departments: { department: string; members: number; visits: number; creditKobo: number }[];
+  departments: { department: string; members: number; visits: number; creditKobo: number; activePct: number }[];
+  summary: {
+    covered: number;
+    activeQuarter: number;
+    utilizationPct: number;
+    quarterVisits: number;
+    quarterGrowthPct: number | null;
+    sixMonth: { month: string; label: string; current: boolean; visits: number; creditKobo: number }[];
+    sixMonthGrowthPct: number | null;
+    medianWaitMins: number | null;
+    csatAvg: number | null;
+    csatCount: number;
+  };
+  buckets: { bucket: string; label: string; visits: number; creditKobo: number }[];
+  eligibility: { enrolledVerified: number; invitedNotActivated: number; needsReview: number };
 };
 
 export async function enterpriseAnalytics(): Promise<{ success: boolean; data: EnterpriseAnalytics }> {
