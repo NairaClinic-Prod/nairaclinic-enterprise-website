@@ -175,6 +175,38 @@
   }
 }
 
+/* NairaClinic loader: the logo fills with colour from the left, then drains back from the right.
+   Shared with the admin, patient, pharmacy and lab apps; this app is dark-only
+   so the mono layer always uses the bright filter. */
+.nc-loader-overlay {
+  animation: nc-loader-in 220ms ease-out 140ms both;
+}
+.nc-loader-mono {
+  filter: grayscale(1) brightness(1.5);
+}
+.nc-loader-color {
+  -webkit-mask-image: linear-gradient(90deg, #000 42%, transparent 58%);
+  mask-image: linear-gradient(90deg, #000 42%, transparent 58%);
+  -webkit-mask-size: 260% 100%;
+  mask-size: 260% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: nc-loader-wave 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes nc-loader-wave {
+  0%, 8% { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  46%, 54% { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+  92%, 100% { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+}
+@keyframes nc-loader-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nc-loader-color { animation: none; -webkit-mask-image: none; mask-image: none; }
+  .nc-loader-overlay { animation: none; }
+}
+
 .material-symbols-outlined {
   font-family: "Material Symbols Outlined Variable";
   font-weight: normal;

@@ -2,6 +2,7 @@
 
 import { useRouter, usePathname } from "next/navigation"
 import { useEffect, useState, type ReactNode } from "react"
+import { BrandLoader } from "@/components/BrandLoader"
 import { enterpriseMe, getEnterpriseSession } from "@/lib/enterprise-api"
 
 // every dashboard page renders only with a live enterprise session;
@@ -19,9 +20,17 @@ export function EnterpriseGuard({ children }: { children: ReactNode }) {
       return
     }
     // the token may have been revoked server-side (reset, disabled org);
-    // a quiet check keeps a dead session from ever rendering the dashboard
+    // a quiet check keeps a dead session from ever rendering the dashboard.
+    // first-timers with a temporary password are sent to replace it instead.
     enterpriseMe(session.token).then(
-      () => alive && setReady(true),
+      (res) => {
+        if (!alive) return
+        if (res?.data?.mustResetPassword) {
+          router.replace("/reset-password")
+          return
+        }
+        setReady(true)
+      },
       () => alive && router.replace(`/login?next=${encodeURIComponent(pathname)}`),
     )
     return () => {
@@ -30,11 +39,7 @@ export function EnterpriseGuard({ children }: { children: ReactNode }) {
   }, [router, pathname])
 
   if (!ready) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-light-surface" role="status" aria-label="Checking sign-in">
-        <span className="size-8 animate-spin rounded-full border-2 border-light-outline-variant border-t-light-primary" aria-hidden="true" />
-      </div>
-    )
+    return <BrandLoader label="Checking sign-in" />
   }
 
   return <>{children}</>

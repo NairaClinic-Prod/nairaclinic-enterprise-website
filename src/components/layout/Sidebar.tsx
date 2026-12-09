@@ -37,7 +37,7 @@ export function Sidebar() {
   const toggleNav = useShellStore((state) => state.toggleNav)
 
   return (
-    <aside className="flex w-full shrink-0 flex-col justify-between overflow-y-auto border-b border-border bg-sidebar text-sidebar-foreground lg:h-screen lg:w-72 lg:overflow-visible lg:border-b-0 lg:border-r">
+    <aside className="flex w-full shrink-0 flex-col justify-between overflow-y-auto border-b border-border bg-sidebar text-sidebar-foreground lg:h-screen lg:w-60 lg:overflow-visible lg:border-b-0 lg:border-r">
       <div className="flex min-h-0 flex-col">
         <div className="flex items-center justify-between gap-3 px-5 pb-5 pt-6">
           <Link href="/overview" className="flex min-w-0 items-center gap-3">

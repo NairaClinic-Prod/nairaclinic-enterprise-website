@@ -17,6 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { BrandLoader } from "@/components/BrandLoader"
 import { useEnterpriseBilling, useEnterpriseRoster, type EnterpriseTxn } from "@/hooks/use-enterprise-queries"
 import { cn } from "@/lib/utils"
 import { useTransactionsStore, type TransactionFilter } from "@/stores/transactions-store"
@@ -152,8 +153,8 @@ export function TransactionsTable() {
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={7} className="py-10 text-center">
-                  <span className="mx-auto block size-8 animate-spin rounded-full border-2 border-light-outline-variant border-t-light-primary" aria-label="Loading transactions…" role="status" />
+                <TableCell colSpan={7} className="py-4">
+                  <BrandLoader overlay={false} size={56} label="Loading transactions…" />
                 </TableCell>
               </TableRow>
             ) : isError ? (

@@ -1,6 +1,7 @@
 "use client"
 
 import { Credit } from "@/components/common/CreditMark"
+import { BrandLoader } from "@/components/BrandLoader"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useEnterpriseMembers } from "@/hooks/use-enterprise-queries"
@@ -21,7 +22,7 @@ export function MemberSpendCard() {
       </CardHeader>
 
       {isLoading ? (
-        <span className="mx-auto block size-8 animate-spin rounded-full border-2 border-light-outline-variant border-t-light-primary" aria-label="Loading member spending" role="status" />
+        <BrandLoader overlay={false} size={56} label="Loading member spending" />
       ) : isError ? (
         <p className="py-4 text-center font-body text-body-sm text-light-error">
           Couldn&apos;t load member spending. Check your connection and try again.
@@ -39,7 +40,7 @@ export function MemberSpendCard() {
                   {m.name ?? m.email ?? m.phone ?? "Member"}
                 </p>
                 <p className="font-body text-body-sm text-light-on-surface-variant">
-                  {m.charges} charge{m.charges === 1 ? "" : "s"} · {m.active ? <Badge variant="success">Active</Badge> : <Badge variant="neutral">Disabled</Badge>}
+                  {m.department?.trim() ? `${m.department} · ` : ""}{m.charges} charge{m.charges === 1 ? "" : "s"} · {m.active ? <Badge variant="success">Active</Badge> : <Badge variant="neutral">Disabled</Badge>}
                 </p>
               </div>
               <span className="shrink-0 font-mono text-mono-md text-light-on-surface tabular-nums">

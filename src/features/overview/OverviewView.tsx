@@ -39,17 +39,6 @@ export function OverviewView() {
           </>
         }
       >
-        <div className="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs">
-          <FilterChips
-            label="Stakeholder view filter"
-            options={lensOptions}
-            value={lens}
-            onChange={setLens}
-          />
-          <p className="font-body text-body-sm text-light-on-surface-variant">
-            {lensCaptions[lens]}
-          </p>
-        </div>
       </PageHeader>
 
       <PlanPriceNotice />

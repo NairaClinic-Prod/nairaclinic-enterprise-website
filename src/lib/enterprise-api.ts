@@ -115,6 +115,7 @@ export type EnterpriseLoginStep = {
   setup?: { secret: string; otpauthUrl: string; qrSvg: string };
   token?: string;
   expiresAt?: string;
+  mustResetPassword?: boolean;
   user?: EnterpriseSession["user"];
   org?: EnterpriseSession["org"];
   backupCodes?: string[];
@@ -136,8 +137,44 @@ export async function enterpriseMfaVerify(input: {
   return enterpriseApiRequest("/enterprise/auth/mfa/verify", { method: "POST", body: input });
 }
 
-export async function enterpriseMe(token?: string): Promise<{ success: boolean; data: { user: unknown } }> {
+export async function enterpriseMe(token?: string): Promise<{
+  success: boolean;
+  data: { user: unknown; mustResetPassword: boolean };
+}> {
   return enterpriseApiRequest("/enterprise/auth/me", { token });
+}
+
+export async function enterpriseLinkLogin(input: { ticket: string }): Promise<{
+  success: boolean;
+  data: EnterpriseLoginStep & { mfa: "none" };
+}> {
+  return enterpriseApiRequest("/enterprise/auth/link", { method: "POST", body: input });
+}
+
+export async function enterpriseUpdatePassword(input: { password: string }): Promise<{
+  success: boolean;
+  data: { token: string; expiresAt: string; mustResetPassword: boolean };
+}> {
+  return enterpriseApiRequest("/enterprise/auth/password", { method: "POST", body: input });
+}
+
+export type EnterpriseAnalytics = {
+  monthly: { month: string; label: string; visits: number; creditKobo: number }[];
+  categories: { service: string; visits: number; creditKobo: number }[];
+  funnel: { invited: number; covered: number; firstVisit: number; repeat: number };
+  outcomes: { completedVisits: number; completedKobo: number; refundedVisits: number; refundedKobo: number };
+  departments: { department: string; members: number; visits: number; creditKobo: number }[];
+};
+
+export async function enterpriseAnalytics(): Promise<{ success: boolean; data: EnterpriseAnalytics }> {
+  return enterpriseApiRequest("/enterprise/analytics");
+}
+
+export async function enterpriseUpdateMember(
+  userId: string,
+  input: { department?: string },
+): Promise<{ success: boolean; data: { member: { userId: string; department: string | null } } }> {
+  return enterpriseApiRequest(`/enterprise/members/${encodeURIComponent(userId)}`, { method: "PATCH", body: input });
 }
 
 export async function enterpriseTopupInitialize(input: {
@@ -211,6 +248,7 @@ export type EnterpriseInvite = {
 export type EnterpriseMember = {
   userId: string;
   name: string | null;
+  department: string | null;
   email: string | null;
   phone: string | null;
   active: boolean;

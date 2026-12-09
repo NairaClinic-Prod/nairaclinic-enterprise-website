@@ -2,9 +2,11 @@
 
 import Image from "next/image"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Suspense, useState } from "react"
+import { Suspense, useEffect, useRef, useState } from "react"
 import { ArrowLeft, ArrowRight, Building2, Check, Copy, Eye, EyeOff, KeyRound, Loader2, Lock, Mail, ShieldCheck, UsersRound } from "lucide-react"
+import { BrandLoader } from "@/components/BrandLoader"
 import {
+  enterpriseLinkLogin,
   enterpriseLogin,
   enterpriseMfaVerify,
   setEnterpriseSession,
@@ -20,7 +22,7 @@ const POINTS = [
   { icon: ShieldCheck, title: "Two-factor by default", text: "Authenticator codes protect every staff account, per your policy." },
 ]
 
-type Stage = { kind: "password" } | { kind: "mfa"; step: EnterpriseLoginStep } | { kind: "backup-codes"; codes: string[] }
+type Stage = { kind: "password" } | { kind: "mfa"; step: EnterpriseLoginStep } | { kind: "backup-codes"; codes: string[]; mustReset: boolean } | { kind: "link"; checking: boolean }
 
 function LoginForm() {
   const router = useRouter()
@@ -31,16 +33,42 @@ function LoginForm() {
   const [show, setShow] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
-  const [stage, setStage] = useState<Stage>({ kind: "password" })
+  const [stage, setStage] = useState<Stage>(() => (params.get("ticket") ? { kind: "link", checking: true } : { kind: "password" }))
   const [authCode, setAuthCode] = useState("")
   const [useBackup, setUseBackup] = useState(false)
   const [copied, setCopied] = useState(false)
 
-  const goOverview = () => {
+  const goNext = (mustReset: boolean) => {
+    if (mustReset) {
+      router.push("/reset-password")
+      router.refresh()
+      return
+    }
     const next = params.get("next")
     router.push(next && next.startsWith("/") && !next.startsWith("/login") ? next : "/overview")
     router.refresh()
   }
+
+  // emailed login link (?ticket=…): exchanges once, then lands on the
+  // forced reset screen for first-timers or straight on the dashboard
+  const linkRan = useRef(false)
+  useEffect(() => {
+    if (stage.kind !== "link" || linkRan.current) return
+    const ticket = params.get("ticket")
+    if (!ticket) return
+    linkRan.current = true
+    enterpriseLinkLogin({ ticket })
+      .then((res) => {
+        if (!res?.success || !res?.data?.token) throw new Error("This login link has expired. Sign in with your password instead.")
+        setEnterpriseSession({ token: res.data.token, expiresAt: res.data.expiresAt!, user: res.data.user, org: res.data.org })
+        goNext(!!res.data.mustResetPassword)
+      })
+      .catch((err: unknown) => {
+        setStage({ kind: "password" })
+        setError(err instanceof Error ? err.message : "This login link has expired. Sign in with your password instead.")
+      })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const restart = () => {
     setStage({ kind: "password" })
@@ -63,7 +91,7 @@ function LoginForm() {
       if (res.data.mfa === "none") {
         if (!res.data.token || !res.data.expiresAt) throw new Error("Sign-in failed: invalid response from server")
         setEnterpriseSession({ token: res.data.token, expiresAt: res.data.expiresAt, user: res.data.user, org: res.data.org })
-        goOverview()
+        goNext(!!res.data.mustResetPassword)
         return
       }
       if (!res.data.ticket) throw new Error("Sign-in failed: invalid response from server")
@@ -90,9 +118,9 @@ function LoginForm() {
       if (!res?.success || !res?.data?.token) throw new Error("Verification failed: invalid response from server")
       setEnterpriseSession({ token: res.data.token, expiresAt: res.data.expiresAt!, user: res.data.user, org: res.data.org })
       if (res.data.backupCodes?.length) {
-        setStage({ kind: "backup-codes", codes: res.data.backupCodes })
+        setStage({ kind: "backup-codes", codes: res.data.backupCodes, mustReset: !!res.data.mustResetPassword })
       } else {
-        goOverview()
+        goNext(!!res.data.mustResetPassword)
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "That code is not right. Try again."
@@ -164,6 +192,16 @@ function LoginForm() {
             <div className="mt-3 text-lg font-semibold text-foreground">NairaClinic</div>
             <div className="text-xs text-muted-foreground">Enterprise</div>
           </div>
+
+          {stage.kind === "link" ? (
+            <>
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Signing you in…</h1>
+              <p className="mt-2 text-sm text-muted-foreground">Checking your personal login link. This takes a moment.</p>
+              <div className="mt-8">
+                <BrandLoader overlay={false} size={64} label="Signing in with your login link" />
+              </div>
+            </>
+          ) : null}
 
           {stage.kind === "password" ? (
             <>
@@ -333,8 +371,8 @@ function LoginForm() {
               <button type="button" onClick={copyCodes} className={cn("mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline")}>
                 {copied ? <Check className="size-4" /> : <Copy className="size-4" />} {copied ? "Copied" : "Copy all codes"}
               </button>
-              <Button className="mt-6 h-12 w-full rounded-xl text-sm font-semibold" onClick={goOverview}>
-                I&apos;ve saved my codes — go to dashboard <ArrowRight />
+              <Button className="mt-6 h-12 w-full rounded-xl text-sm font-semibold" onClick={() => goNext(stage.mustReset)}>
+                I&apos;ve saved my codes — continue <ArrowRight />
               </Button>
             </>
           ) : null}

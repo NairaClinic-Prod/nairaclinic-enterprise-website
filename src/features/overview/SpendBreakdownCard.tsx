@@ -1,6 +1,7 @@
 "use client"
 
 import { Credit } from "@/components/common/CreditMark"
+import { BrandLoader } from "@/components/BrandLoader"
 import { ProgressBar } from "@/components/common/ProgressBar"
 import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { LensCard } from "@/features/overview/LensCard"
@@ -30,7 +31,7 @@ export function SpendBreakdownCard() {
       </CardHeader>
 
       {isLoading ? (
-        <span className="mx-auto block size-8 animate-spin rounded-full border-2 border-light-outline-variant border-t-light-primary" aria-label="Loading spend…" role="status" />
+        <BrandLoader overlay={false} size={56} label="Loading spend…" />
       ) : !items.length ? (
         <p className="py-6 text-center font-body text-body-sm text-light-on-surface-variant">
           No spend yet. Service totals appear here once credit is used.

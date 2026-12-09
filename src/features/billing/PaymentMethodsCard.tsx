@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { BrandLoader } from "@/components/BrandLoader"
 import { Icon } from "@/components/common/Icon"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -62,7 +63,7 @@ export function PaymentMethodsCard() {
         </CardHeader>
 
         {isLoading ? (
-          <span className="mx-auto block size-8 animate-spin rounded-full border-2 border-light-outline-variant border-t-light-primary" aria-label="Loading payment methods" role="status" />
+          <BrandLoader overlay={false} size={56} label="Loading payment methods" />
         ) : isError ? (
           <p className="py-6 text-center font-body text-body-sm text-light-error">
             Couldn&apos;t load your cards. Check your connection and try again.

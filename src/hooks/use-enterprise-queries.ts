@@ -22,6 +22,7 @@ export type EnterpriseTxn = {
 export type EnterpriseStaffMember = {
   userId: string
   name: string | null
+  department: string | null
   email: string | null
   phone: string | null
   membershipActive: boolean
@@ -169,5 +170,31 @@ export function useEnterpriseMembers() {
     },
     staleTime: 30_000,
     retry: false,
+  })
+}
+
+export function useEnterpriseAnalytics() {
+  return useQuery({
+    queryKey: ["enterprise", "analytics"],
+    queryFn: async () => {
+      const { enterpriseAnalytics } = await import("@/lib/enterprise-api")
+      return (await enterpriseAnalytics()).data
+    },
+    staleTime: 60_000,
+    retry: false,
+  })
+}
+
+export function useUpdateMemberDepartment() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ userId, department }: { userId: string; department: string }) => {
+      const { enterpriseUpdateMember } = await import("@/lib/enterprise-api")
+      return (await enterpriseUpdateMember(userId, { department })).data.member
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "members"] })
+      queryClient.invalidateQueries({ queryKey: ["enterprise", "analytics"] })
+    },
   })
 }

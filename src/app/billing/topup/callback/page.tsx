@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useRef, useState } from "react"
 import { Icon } from "@/components/common/Icon"
+import { BrandLoader } from "@/components/BrandLoader"
 import { Credit } from "@/components/common/CreditMark"
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardTitle } from "@/components/ui/card"
@@ -48,7 +49,7 @@ function CallbackInner() {
       <Card className="w-full max-w-md items-center gap-gutter-md p-8 text-center">
         {outcome.status === "checking" ? (
           <>
-            <span className="size-8 animate-spin rounded-full border-2 border-light-outline-variant border-t-light-primary" aria-label="Confirming your payment" role="status" />
+            <BrandLoader overlay={false} size={56} label="Confirming your payment" />
             <CardTitle>Confirming your payment…</CardTitle>
             <CardDescription>Asking Paystack whether the money landed. This takes a few seconds.</CardDescription>
           </>

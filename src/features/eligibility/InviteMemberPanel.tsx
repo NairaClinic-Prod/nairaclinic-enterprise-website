@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { BrandLoader } from "@/components/BrandLoader"
 import { useCancelInvite, useEnterpriseInvites, useInviteMember } from "@/hooks/use-enterprise-queries"
 import { cn } from "@/lib/utils"
 
@@ -77,7 +78,7 @@ export function InviteMemberPanel() {
             Pending invites {rows.length ? `(${rows.length})` : ""}
           </span>
           {pending.isLoading ? (
-            <span className="size-5 animate-spin rounded-full border-2 border-light-outline-variant border-t-light-primary" aria-label="Loading invites" role="status" />
+            <BrandLoader overlay={false} size={40} label="Loading invites" />
           ) : null}
         </div>
         {!pending.isLoading && !rows.length ? (
