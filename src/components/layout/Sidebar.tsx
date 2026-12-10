@@ -44,7 +44,7 @@ function PlanCard() {
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <span className="text-sm font-semibold text-foreground">
           Enterprise plan
         </span>
