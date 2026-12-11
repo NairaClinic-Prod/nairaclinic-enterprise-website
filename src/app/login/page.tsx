@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useRef, useState } from "react"
 import { ArrowLeft, ArrowRight, Building2, Check, Copy, Eye, EyeOff, KeyRound, Loader2, Lock, Mail, ShieldCheck, UsersRound } from "lucide-react"
 import { BrandLoader } from "@/components/BrandLoader"
+import { ContactAdminSheet } from "@/components/auth/ContactAdminSheet"
 import { ThemeToggle } from "@/components/common/ThemeToggle"
 import {
   enterpriseLinkLogin,
@@ -38,6 +39,7 @@ function LoginForm() {
   const [authCode, setAuthCode] = useState("")
   const [useBackup, setUseBackup] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [contactOpen, setContactOpen] = useState(false)
 
   const goNext = (mustReset: boolean) => {
     if (mustReset) {
@@ -385,10 +387,19 @@ function LoginForm() {
             <ShieldCheck className="size-4 shrink-0 text-primary" />
             <span>
               {stage.kind === "password"
-                ? "Don't have a code or account? Ask your organization's admin — accounts are created for you, there is no signup."
+                ? "Don't have a code or account? Accounts are created for you, there is no signup."
                 : "Locked out? Your organization's admin can reset your two-factor authentication."}
             </span>
           </div>
+          {stage.kind === "password" ? (
+            <p className="mt-4 text-center text-sm text-muted-foreground">
+              Need an account, or forgot your password?{" "}
+              <button type="button" onClick={() => setContactOpen(true)} className="cursor-pointer font-medium text-primary hover:underline">
+                Contact admin
+              </button>
+            </p>
+          ) : null}
+          <ContactAdminSheet open={contactOpen} onOpenChange={setContactOpen} initialEmail={email} initialCode={code} />
         </div>
       </section>
     </main>

@@ -400,6 +400,22 @@ export async function enterpriseQuoteRequest(input: { seats?: number; message?: 
   return enterpriseApiRequest("/enterprise/quote", { method: "POST", body: input });
 }
 
+export type EnterpriseContactReason = "account_creation" | "forgot_password" | "other";
+
+// from the login screen, before anyone is signed in
+export async function enterpriseContactAdmin(input: {
+  reason: EnterpriseContactReason;
+  name: string;
+  email: string;
+  phone?: string;
+  orgName?: string;
+  orgCode?: string;
+  seats?: number;
+  message?: string;
+}): Promise<{ success: boolean }> {
+  return enterpriseApiRequest("/enterprise/contact", { method: "POST", body: input });
+}
+
 export type EnterprisePaymentMethod = {
   id: string;
   brand: string | null;
